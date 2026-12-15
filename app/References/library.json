@@ -23,4 +23,4 @@
   { "name": "Dọn bàn làm việc", "description": "5 phút mỗi tối", "category": "Năng suất", "icon": "run", "color": "#15803D" },
   { "name": "Làm việc tập trung 25 phút", "description": "Một phiên Pomodoro không xem điện thoại", "category": "Năng suất", "icon": "globe", "color": "#1D4ED8" },
   { "name": "Xem lại việc đã làm", "description": "Tổng kết cuối ngày", "category": "Năng suất", "icon": "book", "color": "#0E7C6B" }
-]
+  ]

@@ -6,4 +6,4 @@ data class LibraryItem(
     var category: String = "",
     var icon: String = "book",
     var color: String = "#15803D"
-)
+    )

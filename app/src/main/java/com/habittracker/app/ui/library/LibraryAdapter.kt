@@ -23,7 +23,7 @@ class LibraryAdapter(
     fun submit(newList: List<LibraryItem>) {
         list = newList
         notifyDataSetChanged()
-    }
+        }
 
     class VH(v: View) : RecyclerView.ViewHolder(v) {
         val iconBox: FrameLayout = v.findViewById(R.id.iconBox)
