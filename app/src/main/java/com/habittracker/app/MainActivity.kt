@@ -4,8 +4,8 @@ import android.os.Bundle
 import android.view.View
 import android.widget.ImageView
 import android.widget.TextView
-import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
@@ -40,19 +40,35 @@ class MainActivity : AppCompatActivity() {
             insets
         }
 
-        // TODO TV2: xoa khi co man Dang nhap
-        val auth = FirebaseAuth.getInstance()
-        if (auth.currentUser == null) {
-            auth.signInWithEmailAndPassword("test@habit.com", "123456").addOnCompleteListener { task ->
+        // Đã có người đăng nhập thì vào app luôn
+        if (FirebaseAuth.getInstance().currentUser != null) {
+            setupTabs()
+        } else {
+            signInTest()
+        }
+    }
+
+    // TODO TV2: xoa khi co man Dang nhap
+    private fun signInTest() {
+        FirebaseAuth.getInstance().signInWithEmailAndPassword("test@habit.com", "123456")
+            .addOnCompleteListener { task ->
                 if (task.isSuccessful) {
                     setupTabs()
                 } else {
-                    Toast.makeText(this, "Đăng nhập test lỗi: ${task.exception?.message}", Toast.LENGTH_LONG).show()
+                    showLoginError(task.exception?.message ?: "Lỗi không xác định")
                 }
             }
-        } else {
-            setupTabs()
-        }
+    }
+
+    // Không để màn hình trắng: báo lỗi và cho thử lại hoặc thoát
+    private fun showLoginError(message: String) {
+        AlertDialog.Builder(this)
+            .setTitle("Không đăng nhập được")
+            .setMessage("Không đăng nhập được: $message")
+            .setCancelable(false)
+            .setPositiveButton("Thử lại") { _, _ -> signInTest() }
+            .setNegativeButton("Thoát") { _, _ -> finish() }
+            .show()
     }
 
     // Phải đăng nhập xong mới tạo tab, vì màn Hôm nay cần uid để đọc Firebase
