@@ -95,9 +95,7 @@
             android:layout_height="wrap_content"
             android:layout_gravity="center"
             android:text="Không tìm thấy mẫu phù hợp"
-            android:visibility="gone"
-"       </TextView>
-
+            android:visibility="gone" />
         <LinearLayout
             android:id="@+id/layoutError"
             android:layout_width="wrap_content"
