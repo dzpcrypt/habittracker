@@ -74,6 +74,28 @@ class LogRepository {
         return listenDone(LocalDate.now().toString(), onChange, onError)
     }
 
+    // Nghe liên tục toàn bộ lịch sử tick: habitId -> các ngày đã làm (TV4 dùng cho Thống kê).
+    // Tick hay bỏ tick ở màn khác thì onChange được gọi lại ngay. Gỡ bằng stopListen.
+    fun listenAllLogs(onChange: (Map<String, Set<String>>) -> Unit, onError: (String) -> Unit = {}): ValueEventListener {
+        val listener = object : ValueEventListener {
+            override fun onDataChange(snapshot: DataSnapshot) {
+                val result = mutableMapOf<String, Set<String>>()
+                for (habit in snapshot.children) {
+                    val dates = mutableSetOf<String>()
+                    for (date in habit.children) dates.add(date.key ?: "")
+                    result[habit.key ?: ""] = dates
+                }
+                onChange(result)
+            }
+
+            override fun onCancelled(error: DatabaseError) {
+                onError(error.message)
+            }
+        }
+        logsRef().addValueEventListener(listener)
+        return listener
+    }
+
     fun stopListen(listener: ValueEventListener) {
         logsRef().removeEventListener(listener)
     }
