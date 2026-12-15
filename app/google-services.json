@@ -1,0 +1,30 @@
+{
+  "project_info": {
+    "project_number": "324649974531",
+    "firebase_url": "https://habit-tracker-nhom-default-rtdb.asia-southeast1.firebasedatabase.app",
+    "project_id": "habit-tracker-nhom",
+    "storage_bucket": "habit-tracker-nhom.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:324649974531:android:6fec90f72c3ac9feea4736",
+        "android_client_info": {
+          "package_name": "com.habittracker.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAoSfWfU4zNo2EUyq3Aq5Su08vGybN1YEU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
