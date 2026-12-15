@@ -12,6 +12,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
 import com.habittracker.app.MainActivity
 import com.habittracker.app.R
+import com.habittracker.app.ui.onboarding.OnboardingActivity
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -43,9 +44,15 @@ class SplashActivity : AppCompatActivity() {
     private fun openNext() {
         if (opened) return   // chạm và hết giờ cùng lúc thì chỉ mở 1 lần
         opened = true
-        // TODO Bước 7: chưa xem giới thiệu (seen_onboarding = false) thì mở OnboardingActivity
-        // TODO TV2: chưa đăng nhập thì mở LoginActivity
-        startActivity(Intent(this, MainActivity::class.java))
+        // Chưa xem giới thiệu thì mở Giới thiệu, rồi mới vào app
+        val prefs = getSharedPreferences(OnboardingActivity.PREFS, MODE_PRIVATE)
+        val seen = prefs.getBoolean(OnboardingActivity.KEY_SEEN, false)
+        if (!seen) {
+            startActivity(Intent(this, OnboardingActivity::class.java))
+        } else {
+            // TODO TV2: chưa đăng nhập thì mở LoginActivity
+            startActivity(Intent(this, MainActivity::class.java))
+        }
         finish()   // bấm Back không quay lại màn chờ
     }
 }
