@@ -231,6 +231,16 @@
                 tools:itemCount="4"
                 tools:listitem="@layout/item_habit_today" />
 
+            <!-- Đang tải dữ liệu từ Firebase -->
+            <ProgressBar
+                android:id="@+id/progress"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="24dp"
+                android:indeterminateTint="@color/primary"
+                android:visibility="gone" />
+
             <!-- ===== Trạng thái trống ===== -->
             <LinearLayout
                 android:id="@+id/emptyState"

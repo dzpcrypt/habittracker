@@ -32,6 +32,7 @@ class TodayFragment : Fragment(R.layout.fragment_today) {
     private lateinit var segments: LinearLayout
     private lateinit var rvHabits: RecyclerView
     private lateinit var emptyState: View
+    private lateinit var progress: View
     private lateinit var adapter: TodayHabitAdapter
 
     private val shortDays = listOf("T2", "T3", "T4", "T5", "T6", "T7", "CN")
@@ -48,9 +49,10 @@ class TodayFragment : Fragment(R.layout.fragment_today) {
         segments = view.findViewById(R.id.segments)
         rvHabits = view.findViewById(R.id.rvHabits)
         emptyState = view.findViewById(R.id.emptyState)
+        progress = view.findViewById(R.id.progress)
 
         adapter = TodayHabitAdapter(
-            onToggle = { item -> vm.toggleDone(item.habit.id) },
+            onToggle = { item -> vm.toggleDone(item.habit.id, item.done) },
             onOpen = { item -> showToast(item.habit.name) }
         )
         rvHabits.layoutManager = LinearLayoutManager(requireContext())
@@ -70,7 +72,21 @@ class TodayFragment : Fragment(R.layout.fragment_today) {
         // Giống slide A05.a: nghe StateFlow trong ViewModel
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                vm.items.collect { items -> showData(items) }
+                launch { vm.items.collect { items -> showData(items) } }
+                launch {
+                    vm.loading.collect { isLoading ->
+                        progress.visibility = if (isLoading) View.VISIBLE else View.GONE
+                        showData(vm.items.value)
+                    }
+                }
+                launch {
+                    vm.error.collect { message ->
+                        if (message.isNotEmpty()) {
+                            showToast(message)
+                            vm.clearError()
+                        }
+                    }
+                }
             }
         }
     }
@@ -102,7 +118,10 @@ class TodayFragment : Fragment(R.layout.fragment_today) {
         showSegments(items)
 
         adapter.setItems(items)
-        if (items.isEmpty()) {
+        if (vm.loading.value) {
+            rvHabits.visibility = View.GONE
+            emptyState.visibility = View.GONE
+        } else if (items.isEmpty()) {
             rvHabits.visibility = View.GONE
             emptyState.visibility = View.VISIBLE
         } else {
@@ -137,7 +156,11 @@ class TodayFragment : Fragment(R.layout.fragment_today) {
             tvWeekday.setTextColor(ContextCompat.getColor(requireContext(), color))
             tvDayNum.setTextColor(ContextCompat.getColor(requireContext(), color))
 
-            cell.setOnClickListener { vm.selectDay(date) }
+            cell.setOnClickListener {
+                vm.selectDay(date)
+                // Vẽ lại ngay, vì nếu danh sách 2 ngày giống nhau StateFlow sẽ không phát lại
+                showData(vm.items.value)
+            }
             daysRow.addView(cell)
         }
     }
