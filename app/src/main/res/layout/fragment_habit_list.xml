@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/bg"
+    android:padding="@dimen/screen_padding">
+
+    <!-- Tiêu đề + nút dấu cộng bên phải -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:layout_marginTop="12dp"
+        android:layout_marginBottom="16dp">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Thói quen của tôi"
+            android:textColor="@color/ink"
+            android:textSize="@dimen/text_title"
+            android:fontFamily="@font/bricolage_grotesque_bold" />
+
+        <ImageButton
+            android:id="@+id/btnAddHabit"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="@drawable/bg_fab_add"
+            android:src="@drawable/ic_add"
+            app:tint="@color/white"
+            android:contentDescription="Thêm thói quen" />
+    </LinearLayout>
+
+    <!-- Ô tìm kiếm có icon kính lúp bên trái -->
+    <EditText
+        android:id="@+id/etSearchHabit"
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:hint="Tìm thói quen... (gõ thử “học”)"
+        android:singleLine="true"
+        android:drawableStart="@drawable/ic_search"
+        android:drawablePadding="12dp"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:textSize="15sp"
+        android:fontFamily="@font/lexend_regular"
+        android:background="@drawable/bg_input" />
+
+    <TextView
+        android:id="@+id/tvHabitCount"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="4 thói quen"
+        style="@style/Text.Small"
+        android:layout_marginTop="12dp"
+        android:layout_marginBottom="12dp" />
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rvHabits"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:paddingTop="4dp"
+        android:paddingBottom="8dp" />
+
+</LinearLayout>
