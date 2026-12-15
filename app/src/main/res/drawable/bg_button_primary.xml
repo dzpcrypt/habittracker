@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nút chính: lớp dưới là bóng đen lệch xuống 4dp, lớp trên là nút xanh viền đen.
+     layer-list = nhiều shape chồng nhau (drawable XML, A12). Bấm vào thì dùng bg_button_primary_pressed. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_pressed="true" android:drawable="@drawable/bg_button_primary_pressed"/>
+    <item android:state_enabled="false" android:drawable="@drawable/bg_button_disabled"/>
+    <item>
+        <layer-list>
+            <item android:top="4dp"><shape android:shape="rectangle"><solid android:color="#13211A"/><corners android:radius="16dp"/></shape></item>
+            <item android:bottom="4dp"><shape android:shape="rectangle"><solid android:color="#15803D"/><stroke android:width="2dp" android:color="#13211A"/><corners android:radius="16dp"/></shape></item>
+        </layer-list>
+    </item>
+</selector>

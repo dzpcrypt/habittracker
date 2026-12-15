@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Thẻ thói quen CHƯA xong: nền trắng viền ink bo 18dp, bóng đen lệch xuống 4dp -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:top="4dp">
+        <shape android:shape="rectangle"><solid android:color="@color/ink"/><corners android:radius="18dp"/></shape>
+    </item>
+    <item android:bottom="4dp">
+        <shape android:shape="rectangle"><solid android:color="@color/white"/><stroke android:width="2dp" android:color="@color/ink"/><corners android:radius="18dp"/></shape>
+    </item>
+</layer-list>

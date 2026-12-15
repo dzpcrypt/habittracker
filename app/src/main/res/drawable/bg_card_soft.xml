@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Khối nền xanh nhạt không viền (mã mời, ô thống kê) -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle"><solid android:color="#DCF5E3"/><corners android:radius="18dp"/></shape>

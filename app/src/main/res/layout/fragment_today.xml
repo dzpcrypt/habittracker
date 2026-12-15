@@ -1,0 +1,287 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Màn 7 – Hôm nay (screens/07_Main.png, số đo lấy từ screens_html/Main.dc.html; 1px = 1dp, px chữ = sp) -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg">
+
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipToPadding="false"
+        android:overScrollMode="never"
+        android:scrollbars="none">
+
+        <!-- padding: 24 trên, 20 hai bên, 100 dưới (chừa chỗ cho nút +) -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="@dimen/screen_padding"
+            android:paddingTop="24dp"
+            android:paddingEnd="@dimen/screen_padding"
+            android:paddingBottom="100dp">
+
+            <!-- ===== Tiêu đề ===== -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/tvDayLabel"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/lexend_regular"
+                        android:textColor="@color/muted"
+                        android:textSize="15sp"
+                        tools:text="Hôm nay · Thứ Tư, 25/11/2026" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:fontFamily="@font/bricolage_grotesque_extrabold"
+                        android:includeFontPadding="false"
+                        android:letterSpacing="-0.02"
+                        android:text="Hôm nay"
+                        android:textColor="@color/ink"
+                        android:textSize="36sp" />
+                </LinearLayout>
+
+                <!-- Nút chuông 44dp + chấm cam -->
+                <FrameLayout
+                    android:id="@+id/btnBell"
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
+                    android:background="@drawable/bg_bell_button"
+                    android:clickable="true"
+                    android:contentDescription="Thông báo"
+                    android:focusable="true">
+
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:layout_gravity="center"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_bell"
+                        app:tint="@color/ink" />
+
+                    <View
+                        android:layout_width="8dp"
+                        android:layout_height="8dp"
+                        android:layout_gravity="top|end"
+                        android:layout_marginTop="9dp"
+                        android:layout_marginEnd="10dp"
+                        android:background="@drawable/bg_dot_orange" />
+                </FrameLayout>
+
+                <!-- Avatar chữ cái đầu -->
+                <TextView
+                    android:id="@+id/tvAvatar"
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
+                    android:layout_marginStart="8dp"
+                    android:background="@drawable/bg_avatar_ink"
+                    android:contentDescription="Trang cá nhân"
+                    android:fontFamily="@font/lexend_bold"
+                    android:gravity="center"
+                    android:text="MA"
+                    android:textColor="@color/white"
+                    android:textSize="16sp" />
+            </LinearLayout>
+
+            <!-- ===== Dải 7 ngày (tạo 7 ô trong code từ item_day.xml) ===== -->
+            <LinearLayout
+                android:id="@+id/daysRow"
+                android:layout_width="match_parent"
+                android:layout_height="64dp"
+                android:layout_marginTop="@dimen/gap"
+                android:orientation="horizontal" />
+
+            <!-- ===== Thẻ tiến độ tối ===== -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/gap"
+                android:background="@drawable/bg_progress_card"
+                android:orientation="vertical"
+                android:padding="18dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <!-- "2" màu trắng + "/4" màu xám -->
+                        <LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:id="@+id/tvDone"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="@font/bricolage_grotesque_extrabold"
+                                android:includeFontPadding="false"
+                                android:letterSpacing="-0.02"
+                                android:textColor="@color/white"
+                                android:textSize="52sp"
+                                tools:text="2" />
+
+                            <TextView
+                                android:id="@+id/tvTotal"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="@font/bricolage_grotesque_extrabold"
+                                android:includeFontPadding="false"
+                                android:letterSpacing="-0.02"
+                                android:textColor="@color/muted_light"
+                                android:textSize="52sp"
+                                tools:text="/4" />
+                        </LinearLayout>
+
+                        <TextView
+                            android:id="@+id/tvCheer"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:fontFamily="@font/lexend_regular"
+                            android:textColor="@color/dark_card_text"
+                            android:textSize="@dimen/text_body"
+                            tools:text="Còn 2 việc nữa thôi" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/tvPercent"
+                        android:layout_width="wrap_content"
+                        android:layout_height="34dp"
+                        android:layout_marginStart="12dp"
+                        android:background="@drawable/bg_percent_badge"
+                        android:fontFamily="@font/lexend_bold"
+                        android:gravity="center"
+                        android:paddingStart="12dp"
+                        android:paddingEnd="12dp"
+                        android:textColor="@color/ink"
+                        android:textSize="@dimen/text_body"
+                        tools:text="50%" />
+                </LinearLayout>
+
+                <!-- Mỗi thói quen là một đoạn (tạo trong code) -->
+                <LinearLayout
+                    android:id="@+id/segments"
+                    android:layout_width="match_parent"
+                    android:layout_height="10dp"
+                    android:layout_marginTop="12dp"
+                    android:orientation="horizontal" />
+            </LinearLayout>
+
+            <!-- ===== Tiêu đề mục ===== -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/gap"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:fontFamily="@font/bricolage_grotesque_bold"
+                    android:letterSpacing="-0.02"
+                    android:text="Thói quen cần làm"
+                    android:textColor="@color/ink"
+                    android:textSize="@dimen/text_section" />
+
+                <TextView
+                    android:id="@+id/tvManage"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/lexend_medium"
+                    android:padding="4dp"
+                    android:text="Quản lý"
+                    android:textColor="@color/primary"
+                    android:textSize="15sp" />
+            </LinearLayout>
+
+            <!-- ===== Danh sách (A08). marginTop 6 + marginTop 10 của mỗi thẻ = 16 ===== -->
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rvHabits"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:nestedScrollingEnabled="false"
+                android:overScrollMode="never"
+                tools:itemCount="4"
+                tools:listitem="@layout/item_habit_today" />
+
+            <!-- ===== Trạng thái trống ===== -->
+            <LinearLayout
+                android:id="@+id/emptyState"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/gap"
+                android:background="@drawable/bg_card"
+                android:gravity="center_horizontal"
+                android:orientation="vertical"
+                android:padding="20dp"
+                android:visibility="gone">
+
+                <TextView
+                    style="@style/Text.Body"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Hôm nay chưa có thói quen nào" />
+
+                <Button
+                    android:id="@+id/btnEmptyAdd"
+                    style="@style/Button.Primary"
+                    android:layout_width="wrap_content"
+                    android:layout_marginTop="@dimen/gap"
+                    android:paddingStart="24dp"
+                    android:paddingEnd="24dp"
+                    android:text="Thêm thói quen"
+                    app:backgroundTint="@null" />
+            </LinearLayout>
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+
+    <!-- ===== Nút + : 56dp, cách phải 20dp, mặt nút cách thanh tab 20dp (bóng 4dp nằm trong view) ===== -->
+    <FrameLayout
+        android:id="@+id/fabAdd"
+        android:layout_width="56dp"
+        android:layout_height="60dp"
+        android:layout_gravity="bottom|end"
+        android:layout_marginEnd="@dimen/screen_padding"
+        android:layout_marginBottom="16dp"
+        android:background="@drawable/bg_fab_add"
+        android:clickable="true"
+        android:contentDescription="Thêm thói quen"
+        android:focusable="true"
+        android:paddingBottom="4dp">
+
+        <ImageView
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:layout_gravity="center"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_add"
+            app:tint="@color/white" />
+    </FrameLayout>
+</FrameLayout>

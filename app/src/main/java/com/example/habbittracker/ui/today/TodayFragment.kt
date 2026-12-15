@@ -1,0 +1,169 @@
+package com.example.habbittracker.ui.today
+
+import android.os.Bundle
+import android.view.View
+import android.widget.LinearLayout
+import android.widget.TextView
+import android.widget.Toast
+import androidx.core.content.ContextCompat
+import androidx.fragment.app.Fragment
+import androidx.fragment.app.viewModels
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+import com.example.habbittracker.MainActivity
+import com.example.habbittracker.R
+import kotlinx.coroutines.launch
+import java.time.DayOfWeek
+import java.time.format.DateTimeFormatter
+
+class TodayFragment : Fragment(R.layout.fragment_today) {
+
+    private val vm: TodayViewModel by viewModels()
+
+    private lateinit var tvDayLabel: TextView
+    private lateinit var daysRow: LinearLayout
+    private lateinit var tvDone: TextView
+    private lateinit var tvTotal: TextView
+    private lateinit var tvCheer: TextView
+    private lateinit var tvPercent: TextView
+    private lateinit var segments: LinearLayout
+    private lateinit var rvHabits: RecyclerView
+    private lateinit var emptyState: View
+    private lateinit var adapter: TodayHabitAdapter
+
+    private val shortDays = listOf("T2", "T3", "T4", "T5", "T6", "T7", "CN")
+    private val fullDays = listOf("Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy", "Chủ Nhật")
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        tvDayLabel = view.findViewById(R.id.tvDayLabel)
+        daysRow = view.findViewById(R.id.daysRow)
+        tvDone = view.findViewById(R.id.tvDone)
+        tvTotal = view.findViewById(R.id.tvTotal)
+        tvCheer = view.findViewById(R.id.tvCheer)
+        tvPercent = view.findViewById(R.id.tvPercent)
+        segments = view.findViewById(R.id.segments)
+        rvHabits = view.findViewById(R.id.rvHabits)
+        emptyState = view.findViewById(R.id.emptyState)
+
+        adapter = TodayHabitAdapter(
+            onToggle = { item -> vm.toggleDone(item.habit.id) },
+            onOpen = { item -> showToast(item.habit.name) }
+        )
+        rvHabits.layoutManager = LinearLayoutManager(requireContext())
+        rvHabits.adapter = adapter
+        rvHabits.itemAnimator = null
+
+        view.findViewById<View>(R.id.tvManage).setOnClickListener {
+            (requireActivity() as MainActivity).openTab(1)
+        }
+        view.findViewById<View>(R.id.tvAvatar).setOnClickListener {
+            (requireActivity() as MainActivity).openTab(4)
+        }
+        view.findViewById<View>(R.id.btnBell).setOnClickListener { showToast("Thông báo") }
+        view.findViewById<View>(R.id.fabAdd).setOnClickListener { showToast("Thêm thói quen") }
+        view.findViewById<View>(R.id.btnEmptyAdd).setOnClickListener { showToast("Thêm thói quen") }
+
+        // Giống slide A05.a: nghe StateFlow trong ViewModel
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                vm.items.collect { items -> showData(items) }
+            }
+        }
+    }
+
+    private fun showData(items: List<TodayItem>) {
+        val date = vm.selected
+        val prefix = if (date == vm.today) "Hôm nay" else "Đang xem"
+        val dateText = date.format(DateTimeFormatter.ofPattern("dd/MM/yyyy"))
+        tvDayLabel.text = "$prefix · ${fullDays[date.dayOfWeek.value - 1]}, $dateText"
+
+        showWeek()
+
+        var doneCount = 0
+        for (item in items) {
+            if (item.done) doneCount++
+        }
+        val total = items.size
+        val percent = if (total == 0) 0 else doneCount * 100 / total
+
+        tvDone.text = doneCount.toString()
+        tvTotal.text = "/$total"
+        tvPercent.text = "$percent%"
+        tvCheer.text = when {
+            total == 0 -> "Hôm nay chưa có thói quen nào"
+            doneCount == total -> "Xong hết rồi, giữ lửa nhé!"
+            doneCount == 0 -> "Bắt đầu việc đầu tiên nào"
+            else -> "Còn ${total - doneCount} việc nữa thôi"
+        }
+        showSegments(items)
+
+        adapter.setItems(items)
+        if (items.isEmpty()) {
+            rvHabits.visibility = View.GONE
+            emptyState.visibility = View.VISIBLE
+        } else {
+            rvHabits.visibility = View.VISIBLE
+            emptyState.visibility = View.GONE
+        }
+    }
+
+    // Vẽ 7 ô ngày từ Thứ 2 đến Chủ nhật của tuần đang xem
+    private fun showWeek() {
+        daysRow.removeAllViews()
+        val monday = vm.selected.with(DayOfWeek.MONDAY)
+        for (i in 0 until 7) {
+            val date = monday.plusDays(i.toLong())
+            val cell = layoutInflater.inflate(R.layout.item_day, daysRow, false)
+            val params = cell.layoutParams as LinearLayout.LayoutParams
+            if (i > 0) params.marginStart = dpToPx(6)
+
+            val tvWeekday = cell.findViewById<TextView>(R.id.tvWeekday)
+            val tvDayNum = cell.findViewById<TextView>(R.id.tvDayNum)
+            tvWeekday.text = shortDays[i]
+            tvDayNum.text = date.dayOfMonth.toString()
+
+            val color = if (date == vm.selected) {
+                cell.setBackgroundResource(R.drawable.bg_day_selected)
+                R.color.white
+            } else if (date.isAfter(vm.today)) {
+                R.color.muted_light
+            } else {
+                R.color.ink
+            }
+            tvWeekday.setTextColor(ContextCompat.getColor(requireContext(), color))
+            tvDayNum.setTextColor(ContextCompat.getColor(requireContext(), color))
+
+            cell.setOnClickListener { vm.selectDay(date) }
+            daysRow.addView(cell)
+        }
+    }
+
+    // Mỗi thói quen là một đoạn trên thanh tiến độ
+    private fun showSegments(items: List<TodayItem>) {
+        segments.removeAllViews()
+        for (i in items.indices) {
+            val seg = View(requireContext())
+            val params = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f)
+            if (i > 0) params.marginStart = dpToPx(6)
+            seg.layoutParams = params
+            if (items[i].done) {
+                seg.setBackgroundResource(R.drawable.bg_progress_seg_done)
+            } else {
+                seg.setBackgroundResource(R.drawable.bg_progress_seg)
+            }
+            segments.addView(seg)
+        }
+    }
+
+    private fun showToast(text: String) {
+        Toast.makeText(requireContext(), text, Toast.LENGTH_SHORT).show()
+    }
+
+    private fun dpToPx(dp: Int): Int {
+        return (dp * resources.displayMetrics.density).toInt()
+    }
+}

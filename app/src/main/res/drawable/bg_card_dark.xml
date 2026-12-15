@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Thẻ tối (tiến độ Hôm nay, thẻ Thử thách, nền Hẹn giờ) -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle"><solid android:color="#13211A"/><corners android:radius="20dp"/></shape>

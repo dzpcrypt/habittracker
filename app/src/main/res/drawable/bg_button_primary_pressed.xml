@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lúc bấm: nút lún xuống, mất bóng -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:top="4dp"><shape android:shape="rectangle"><solid android:color="#15803D"/><stroke android:width="2dp" android:color="#13211A"/><corners android:radius="16dp"/></shape></item>
+</layer-list>

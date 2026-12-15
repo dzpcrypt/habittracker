@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Toàn bộ màu dùng trong thiết kế demo. KHÔNG tự thêm màu khác. -->
+<resources>
+    <color name="black">#FF000000</color>
+    <!-- Chính -->
+    <color name="primary">#15803D</color>        <!-- nút chính, tab đang chọn, chữ xanh -->
+    <color name="primary_bright">#16A34A</color> <!-- nút tick đã xong -->
+    <color name="ink">#13211A</color>            <!-- chữ chính, viền 2dp, thẻ tối -->
+    <color name="muted">#56635B</color>          <!-- chữ phụ -->
+    <color name="hint">#8E9A92</color>           <!-- mũi tên >, chữ gợi ý -->
+    <color name="bg">#F3F5EE</color>             <!-- nền mọi màn -->
+    <color name="white">#FFFFFF</color>
+    <color name="divider">#EBEFE7</color>        <!-- đường kẻ giữa các dòng -->
+    <color name="segment_bg">#E6EBE1</color>     <!-- nền nhóm nút chuyển tab (Của tôi / Mẫu) -->
+    <color name="border_soft">#DDE4D8</color>    <!-- viền mờ, ô bị khóa -->
+    <color name="disabled">#C9D2C3</color>
+    <!-- Nhạt -->
+    <color name="soft_green">#DCF5E3</color>
+    <color name="soft_teal">#E1F4F0</color>
+    <color name="soft_orange">#FFF1E8</color>
+    <color name="soft_purple">#F0EAFB</color>
+    <color name="soft_pink">#FBE8F1</color>
+    <color name="soft_yellow">#FFF8E1</color>
+    <!-- Nhấn -->
+    <color name="accent">#FFCF3F</color>         <!-- vàng: nhãn Xong!, nút Điểm danh -->
+    <color name="teal">#0E7C6B</color>
+    <color name="orange">#C2410C</color>         <!-- lửa streak -->
+    <color name="orange_dark">#9A3412</color>
+    <color name="purple">#6D3FC8</color>
+    <color name="pink">#B4236E</color>
+    <color name="blue">#1D5FB8</color>
+    <color name="error">#B42318</color>
+    <color name="error_soft">#F1C4C0</color>
+    <!-- Thẻ tối (Hẹn giờ, Thử thách) -->
+    <color name="dark_card_line">#2E4236</color>
+    <color name="dark_card_text">#C3D0C7</color>
+    <!-- Màn Hôm nay (lấy đúng từ Main.dc.html) -->
+    <color name="muted_light">#7E8A82</color>   <!-- "/4" trong thẻ tiến độ, ngày tương lai -->
+    <color name="progress_done">#4ADE80</color> <!-- đoạn tiến độ đã xong -->
+    <color name="card_done">#EEF8F0</color>     <!-- nền thẻ thói quen đã xong -->
+    <color name="soft_blue">#DCEBFF</color>
+    <!-- Màu tên theo cấp (TV3, màn 23) -->
+    <color name="name_0">#13211A</color>
+    <color name="name_1">#9A3412</color>
+    <color name="name_2">#15803D</color>
+    <color name="name_3">#C2410C</color>
+    <color name="name_4">#1D4ED8</color>
+    <color name="name_5">#7E22CE</color>
+</resources>

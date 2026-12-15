@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Đoạn tiến độ chưa xong (màu xám tối) -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/dark_card_line"/>
+    <corners android:radius="5dp"/>
+</shape>

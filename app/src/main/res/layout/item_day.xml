@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Một ô ngày trong dải tuần: cao 64dp, chữ thứ 12sp + số ngày 18sp đậm, cách nhau 4dp -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="0dp"
+    android:layout_height="64dp"
+    android:layout_weight="1"
+    android:background="@drawable/bg_day"
+    android:gravity="center"
+    android:orientation="vertical">
+
+    <TextView
+        android:id="@+id/tvWeekday"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/lexend_medium"
+        android:includeFontPadding="false"
+        android:textColor="@color/ink"
+        android:textSize="12sp" />
+
+    <TextView
+        android:id="@+id/tvDayNum"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:fontFamily="@font/lexend_bold"
+        android:includeFontPadding="false"
+        android:textColor="@color/ink"
+        android:textSize="18sp" />
+</LinearLayout>

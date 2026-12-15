@@ -1,0 +1,94 @@
+package com.example.habbittracker
+
+import android.os.Bundle
+import android.view.View
+import android.widget.ImageView
+import android.widget.TextView
+import androidx.activity.enableEdgeToEdge
+import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
+import androidx.core.content.res.ResourcesCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.viewpager2.widget.ViewPager2
+import com.example.habbittracker.ui.main.MainPagerAdapter
+import com.google.android.material.tabs.TabLayout
+import com.google.android.material.tabs.TabLayoutMediator
+
+class MainActivity : AppCompatActivity() {
+
+    private lateinit var pager: ViewPager2
+
+    private val titles = listOf("Hôm nay", "Thói quen", "Thống kê", "Thử thách", "Tôi")
+    private val icons = listOf(
+        R.drawable.ic_home, R.drawable.ic_list, R.drawable.ic_chart, R.drawable.ic_group, R.drawable.ic_person
+    )
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        setContentView(R.layout.activity_main)
+
+        val bottomBar = findViewById<View>(R.id.bottomBar)
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            v.setPadding(bars.left, bars.top, bars.right, 0)
+            // Đẩy thanh tab lên trên thanh điều hướng của hệ thống
+            bottomBar.setPadding(0, 0, 0, bars.bottom)
+            insets
+        }
+
+        pager = findViewById(R.id.pager)
+        val tabs = findViewById<TabLayout>(R.id.tabs)
+        pager.adapter = MainPagerAdapter(this)
+        pager.isUserInputEnabled = false
+
+        TabLayoutMediator(tabs, pager) { tab, position ->
+            val tabView = layoutInflater.inflate(R.layout.item_tab, tabs, false)
+            tabView.findViewById<ImageView>(R.id.tabIcon).setImageResource(icons[position])
+            tabView.findViewById<TextView>(R.id.tabText).text = titles[position]
+            tab.customView = tabView
+        }.attach()
+
+        tabs.addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
+            override fun onTabSelected(tab: TabLayout.Tab) {
+                setTabStyle(tab, true)
+            }
+
+            override fun onTabUnselected(tab: TabLayout.Tab) {
+                setTabStyle(tab, false)
+            }
+
+            override fun onTabReselected(tab: TabLayout.Tab) {}
+        })
+        for (i in 0 until tabs.tabCount) {
+            setTabStyle(tabs.getTabAt(i)!!, i == 0)
+        }
+    }
+
+    // Tab đang chọn: nền xanh nhạt sau icon, chữ xanh đậm
+    private fun setTabStyle(tab: TabLayout.Tab, selected: Boolean) {
+        val tabView = tab.customView!!
+        val pill = tabView.findViewById<View>(R.id.tabPill)
+        val icon = tabView.findViewById<ImageView>(R.id.tabIcon)
+        val text = tabView.findViewById<TextView>(R.id.tabText)
+
+        if (selected) {
+            val color = ContextCompat.getColor(this, R.color.primary)
+            pill.setBackgroundResource(R.drawable.bg_tab_indicator)
+            icon.setColorFilter(color)
+            text.setTextColor(color)
+            text.typeface = ResourcesCompat.getFont(this, R.font.lexend_semibold)
+        } else {
+            val color = ContextCompat.getColor(this, R.color.muted)
+            pill.background = null
+            icon.setColorFilter(color)
+            text.setTextColor(color)
+            text.typeface = ResourcesCompat.getFont(this, R.font.lexend_medium)
+        }
+    }
+
+    fun openTab(index: Int) {
+        pager.currentItem = index
+    }
+}
