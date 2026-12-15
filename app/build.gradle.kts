@@ -1,29 +1,21 @@
 plugins {
     alias(libs.plugins.android.application)
-    id("com.google.gms.google-services")   // Firebase (A15.2)
 }
 
 android {
-    namespace = "com.habittracker.app"
+    namespace = "com.example.habbittracker"
     compileSdk {
         version = release(37)
     }
 
     defaultConfig {
-        applicationId = "com.habittracker.app"
+        applicationId = "com.example.habbittracker"
         minSdk = 26 // java.time.LocalDate
         targetSdk = 37
         versionCode = 1
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-
-        // Link database cua nhom (vung Singapore)
-        buildConfigField("String", "DB_URL", "\"https://habit-tracker-nhom-default-rtdb.asia-southeast1.firebasedatabase.app\"")
-    }
-
-    buildFeatures {
-        buildConfig = true
     }
 
     buildTypes {
@@ -50,12 +42,6 @@ dependencies {
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.viewpager2)
     implementation(libs.androidx.recyclerview)
-
-    // Firebase (A15.2 dang nhap, A15.3 Realtime Database)
-    implementation(platform("com.google.firebase:firebase-bom:34.6.0"))
-    implementation("com.google.firebase:firebase-auth")
-    implementation("com.google.firebase:firebase-database")
-
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(libs.androidx.junit)

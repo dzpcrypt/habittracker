@@ -1,4 +1,4 @@
-package com.habittracker.app
+package com.example.habbittracker
 
 import org.junit.Test
 
