@@ -17,6 +17,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.habittracker.app.MainActivity
 import com.habittracker.app.R
 import com.habittracker.app.ui.addhabit.AddHabitActivity
+import com.habittracker.app.util.Extras
 import kotlinx.coroutines.launch
 import java.time.DayOfWeek
 import java.time.format.DateTimeFormatter
@@ -55,7 +56,7 @@ class TodayFragment : Fragment(R.layout.fragment_today) {
 
         adapter = TodayHabitAdapter(
             onToggle = { item -> vm.toggleDone(item.habit.id, item.done) },
-            onOpen = { item -> showToast(item.habit.name) }
+            onOpen = { item -> openEditHabit(item.habit.id) }
         )
         rvHabits.layoutManager = LinearLayoutManager(requireContext())
         rvHabits.adapter = adapter
@@ -186,6 +187,12 @@ class TodayFragment : Fragment(R.layout.fragment_today) {
 
     private fun openAddHabit() {
         startActivity(Intent(requireContext(), AddHabitActivity::class.java))
+    }
+
+    private fun openEditHabit(id: String) {
+        val intent = Intent(requireContext(), AddHabitActivity::class.java)
+        intent.putExtra(Extras.HABIT_ID, id)
+        startActivity(intent)
     }
 
     private fun showToast(text: String) {

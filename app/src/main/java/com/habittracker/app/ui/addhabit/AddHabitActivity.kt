@@ -17,6 +17,7 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
@@ -28,6 +29,8 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.google.android.material.snackbar.Snackbar
 import com.google.android.material.materialswitch.MaterialSwitch
 import com.habittracker.app.R
+import com.habittracker.app.data.model.Habit
+import com.habittracker.app.util.Extras
 import kotlinx.coroutines.launch
 
 class AddHabitActivity : AppCompatActivity() {
@@ -55,13 +58,15 @@ class AddHabitActivity : AppCompatActivity() {
     private lateinit var tvDaysError: TextView
     private lateinit var btnSave: Button
     private lateinit var dayChecks: List<CheckBox>
+    private lateinit var switchRemind: MaterialSwitch
+    private var isEdit = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContentView(R.layout.activity_add_habit)
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.addRoot)) { v, insets ->
-            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.ime())
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             v.setPadding(bars.left, bars.top, bars.right, bars.bottom)
             insets
         }
@@ -82,7 +87,18 @@ class AddHabitActivity : AppCompatActivity() {
             findViewById(R.id.cbMon), findViewById(R.id.cbTue), findViewById(R.id.cbWed), findViewById(R.id.cbThu),
             findViewById(R.id.cbFri), findViewById(R.id.cbSat), findViewById(R.id.cbSun)
         )
-        val switchRemind = findViewById<MaterialSwitch>(R.id.switchRemind)
+        switchRemind = findViewById(R.id.switchRemind)
+
+        // Có HABIT_ID thì là chế độ sửa
+        val habitId = intent.getStringExtra(Extras.HABIT_ID)
+        isEdit = habitId != null
+        if (habitId != null) {
+            findViewById<TextView>(R.id.tvTitle).text = "Sửa thói quen"
+            val btnDelete = findViewById<Button>(R.id.btnDelete)
+            btnDelete.visibility = View.VISIBLE
+            btnDelete.setOnClickListener { confirmDelete() }
+            if (savedInstanceState == null) vm.load(habitId)
+        }
 
         findViewById<View>(R.id.btnBack).setOnClickListener { finish() }
 
@@ -92,8 +108,11 @@ class AddHabitActivity : AppCompatActivity() {
         }
 
         edtName.doAfterTextChanged {
-            updatePreview()
-            edtName.setBackgroundResource(R.drawable.bg_edit_name)
+            updatePreviewName()
+            if (edtName.error != null) {
+                edtName.error = null
+                edtName.setBackgroundResource(R.drawable.bg_edit_name)
+            }
         }
 
         // Mới mở màn thì mặc định chọn đủ 7 ngày
@@ -125,11 +144,20 @@ class AddHabitActivity : AppCompatActivity() {
                 launch {
                     vm.saving.collect { isSaving ->
                         btnSave.isEnabled = !isSaving
-                        btnSave.text = if (isSaving) "Đang lưu..." else "Lưu thói quen"
+                        findViewById<Button>(R.id.btnDelete).isEnabled = !isSaving
+                        btnSave.text = if (isSaving) "Đang lưu..." else if (isEdit) "Lưu thay đổi" else "Lưu thói quen"
                     }
                 }
                 launch {
                     vm.saved.collect { isSaved -> if (isSaved) finish() }
+                }
+                launch {
+                    vm.loaded.collect { habit ->
+                        if (habit != null) {
+                            fillForm(habit)
+                            vm.onFilled()
+                        }
+                    }
                 }
                 launch {
                     vm.error.collect { message ->
@@ -176,6 +204,39 @@ class AddHabitActivity : AppCompatActivity() {
         )
     }
 
+    // Điền dữ liệu cũ vào form (chế độ sửa)
+    private fun fillForm(habit: Habit) {
+        edtName.setText(habit.name)
+        edtDesc.setText(habit.description)
+        vm.iconIndex = if (iconKeys.contains(habit.icon)) iconKeys.indexOf(habit.icon) else 0
+        vm.colorIndex = if (colors.contains(habit.color)) colors.indexOf(habit.color) else 0
+        for (i in dayChecks.indices) {
+            dayChecks[i].isChecked = habit.repeatDays.contains(i + 1)
+        }
+        vm.remind = habit.reminderTime.isNotEmpty()
+        if (vm.remind) vm.time = habit.reminderTime
+        switchRemind.isChecked = vm.remind
+        tvTime.text = vm.time
+        showIcons()
+        showColors()
+        updatePreview()
+    }
+
+    private fun confirmDelete() {
+        AlertDialog.Builder(this)
+            .setTitle("Xóa thói quen?")
+            .setMessage("Thói quen và toàn bộ lịch sử hoàn thành sẽ bị xóa. Không thể hoàn tác.")
+            .setNegativeButton("Hủy", null)
+            .setPositiveButton("Xóa") { _, _ ->
+                if (isOnline()) {
+                    vm.delete()
+                } else {
+                    Snackbar.make(btnSave, "Không có kết nối mạng", Snackbar.LENGTH_LONG).show()
+                }
+            }
+            .show()
+    }
+
     private fun showNameError(message: String) {
         edtName.setBackgroundResource(R.drawable.bg_edit_name_error)
         edtName.error = message
@@ -189,10 +250,17 @@ class AddHabitActivity : AppCompatActivity() {
         return caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
     }
 
+    private fun updatePreviewName() {
+        val name = edtName.text.toString().trim()
+        val textToShow = if (name.isEmpty()) "Tên thói quen" else name
+        if (tvPreviewName.text.toString() != textToShow) {
+            tvPreviewName.text = textToShow
+        }
+    }
+
     // Khung "Xem trước" đổi theo tên, icon, màu đang chọn
     private fun updatePreview() {
-        val name = edtName.text.toString().trim()
-        tvPreviewName.text = if (name.isEmpty()) "Tên thói quen" else name
+        updatePreviewName()
         ivPreviewIcon.setImageResource(iconRes[vm.iconIndex])
         ivPreviewIcon.setColorFilter(Color.parseColor(colors[vm.colorIndex]))
         previewIconBox.backgroundTintList =
