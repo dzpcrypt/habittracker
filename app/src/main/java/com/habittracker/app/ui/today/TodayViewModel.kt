@@ -20,7 +20,6 @@ class TodayViewModel : ViewModel() {
     private var habits: List<Habit> = listOf()
     private var doneIds: Set<String> = setOf()
     private val saving = mutableSetOf<String>()   // id các thói quen đang ghi tick
-    private var sampleAdded = false
 
     val today: LocalDate = LocalDate.now()
     var selected: LocalDate = today
@@ -35,11 +34,6 @@ class TodayViewModel : ViewModel() {
 
     private val habitListener = habitRepo.listenHabits(
         onChange = { list ->
-            // TODO xoa khi co man Them thoi quen
-            if (list.isEmpty() && !sampleAdded) {
-                sampleAdded = true
-                addSampleHabits()
-            }
             habits = list
             _loading.value = false
             load()
@@ -91,21 +85,6 @@ class TodayViewModel : ViewModel() {
             }
         }
         _items.value = list
-    }
-
-    // TODO xoa khi co man Them thoi quen
-    private fun addSampleHabits() {
-        val samples = listOf(
-            Habit(name = "Đọc sách 20 phút", icon = "book", color = "#1D5FB8"),
-            Habit(name = "Học tiếng Anh 30 phút", icon = "globe", color = "#0E7C6B"),
-            Habit(name = "Tập thể dục", icon = "dumbbell", color = "#C2410C"),
-            Habit(name = "Ngủ trước 23:00", icon = "moon", color = "#6D3FC8")
-        )
-        for (h in samples) {
-            habitRepo.addHabit(h) { err ->
-                if (err != null) _error.value = err
-            }
-        }
     }
 
     // ViewModel bị huỷ thì ngừng nghe Firebase

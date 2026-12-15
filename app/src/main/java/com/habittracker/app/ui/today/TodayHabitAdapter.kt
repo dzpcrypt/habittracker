@@ -84,6 +84,9 @@ class TodayHabitAdapter(
             "water" -> R.drawable.ic_water
             "music" -> R.drawable.ic_music
             "heart" -> R.drawable.ic_heart
+            "pencil" -> R.drawable.ic_pencil
+            "sun" -> R.drawable.ic_sun
+            "code" -> R.drawable.ic_code
             else -> R.drawable.ic_book
         }
     }

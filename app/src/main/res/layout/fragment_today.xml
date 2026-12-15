@@ -14,7 +14,7 @@
         android:overScrollMode="never"
         android:scrollbars="none">
 
-        <!-- padding: 24 trên, 20 hai bên, 100 dưới (chừa chỗ cho nút +) -->
+        <!-- padding: 24 trên, 20 hai bên, 96 dưới (chừa chỗ cho nút +) -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -22,7 +22,7 @@
             android:paddingStart="@dimen/screen_padding"
             android:paddingTop="24dp"
             android:paddingEnd="@dimen/screen_padding"
-            android:paddingBottom="100dp">
+            android:paddingBottom="96dp">
 
             <!-- ===== Tiêu đề ===== -->
             <LinearLayout
