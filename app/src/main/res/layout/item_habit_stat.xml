@@ -8,6 +8,7 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:gravity="center_vertical"
         android:orientation="horizontal">
 
         <TextView
@@ -15,12 +16,17 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:textStyle="bold" />
+            android:textColor="#111814"
+            android:textSize="14sp" />
 
         <TextView
-            android:id="@+id/tvHabitSummary"
+            android:id="@+id/tvHabitRatio"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:gravity="end"
+            android:textAlignment="viewEnd"
+            android:textColor="#111814"
+            android:textSize="13sp"
             android:textStyle="bold" />
     </LinearLayout>
 
@@ -29,6 +35,5 @@
         style="?android:attr/progressBarStyleHorizontal"
         android:layout_width="match_parent"
         android:layout_height="8dp"
-        android:layout_marginTop="6dp"
-        android:max="100" />
+        android:layout_marginTop="6dp" />
 </LinearLayout>
