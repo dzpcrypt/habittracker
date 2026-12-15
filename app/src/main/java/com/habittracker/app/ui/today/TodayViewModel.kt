@@ -65,6 +65,11 @@ class TodayViewModel : ViewModel() {
 
     fun toggleDone(habitId: String, done: Boolean) {
         if (saving.contains(habitId)) return   // đang ghi thì bỏ qua lần bấm tiếp
+        // Ngày chưa tới thì không cho tick (vẫn cho bỏ tick); ngày đã qua thì tick bù được
+        if (!done && selected.isAfter(today)) {
+            _error.value = "Chưa tới ngày này, chưa thể đánh dấu"
+            return
+        }
         saving.add(habitId)
         logRepo.setDone(habitId, selected.toString(), !done) { err ->
             saving.remove(habitId)
