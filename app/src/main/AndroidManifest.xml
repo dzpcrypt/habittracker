@@ -53,6 +53,7 @@
         <activity
             android:name="com.habittracker.app.ui.focus.FocusTimerActivity"
             android:exported="false" />
+        <activity android:name=".ui.auth.LoginActivity" android:exported="false" />
     </application>
 
 </manifest>
