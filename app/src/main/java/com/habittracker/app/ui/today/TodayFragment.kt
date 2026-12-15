@@ -1,5 +1,6 @@
 package com.habittracker.app.ui.today
 
+import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import android.widget.LinearLayout
@@ -15,6 +16,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.habittracker.app.MainActivity
 import com.habittracker.app.R
+import com.habittracker.app.ui.addhabit.AddHabitActivity
 import kotlinx.coroutines.launch
 import java.time.DayOfWeek
 import java.time.format.DateTimeFormatter
@@ -66,8 +68,8 @@ class TodayFragment : Fragment(R.layout.fragment_today) {
             (requireActivity() as MainActivity).openTab(4)
         }
         view.findViewById<View>(R.id.btnBell).setOnClickListener { showToast("Thông báo") }
-        view.findViewById<View>(R.id.fabAdd).setOnClickListener { showToast("Thêm thói quen") }
-        view.findViewById<View>(R.id.btnEmptyAdd).setOnClickListener { showToast("Thêm thói quen") }
+        view.findViewById<View>(R.id.fabAdd).setOnClickListener { openAddHabit() }
+        view.findViewById<View>(R.id.btnEmptyAdd).setOnClickListener { openAddHabit() }
 
         // Giống slide A05.a: nghe StateFlow trong ViewModel
         viewLifecycleOwner.lifecycleScope.launch {
@@ -180,6 +182,10 @@ class TodayFragment : Fragment(R.layout.fragment_today) {
             }
             segments.addView(seg)
         }
+    }
+
+    private fun openAddHabit() {
+        startActivity(Intent(requireContext(), AddHabitActivity::class.java))
     }
 
     private fun showToast(text: String) {
