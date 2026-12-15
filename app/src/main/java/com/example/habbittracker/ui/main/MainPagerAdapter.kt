@@ -1,9 +1,9 @@
-package com.habittracker.app.ui.main
+package com.example.habbittracker.ui.main
 
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentActivity
 import androidx.viewpager2.adapter.FragmentStateAdapter
-import com.habittracker.app.ui.today.TodayFragment
+import com.example.habbittracker.ui.today.TodayFragment
 
 class MainPagerAdapter(activity: FragmentActivity) : FragmentStateAdapter(activity) {
 

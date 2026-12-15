@@ -1,4 +1,4 @@
-package com.habittracker.app.data.model
+package com.example.habbittracker.data.model
 
 // Đúng hợp đồng C5: mọi trường có giá trị mặc định và dùng var để Firebase đọc được sau này.
 data class Habit(
