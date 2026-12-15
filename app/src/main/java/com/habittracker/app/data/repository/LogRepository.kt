@@ -10,6 +10,32 @@ import java.time.LocalDate
 
 // Cấu trúc: logs/{uid}/{habitId}/{yyyy-MM-dd} = true
 class LogRepository {
+    // Đọc một lần toàn bộ nút logs/{uid} (null nếu lỗi mạng / mất quyền)
+    fun getAllLogs(onResult: (Map<String, Set<String>>?) -> Unit) {
+        if (uid.isEmpty()) {
+            onResult(emptyMap())
+            return
+        }
+        logsRef().get()
+            .addOnSuccessListener { snapshot ->
+                val result = mutableMapOf<String, Set<String>>()
+                for (habitSnap in snapshot.children) {
+                    val habitId = habitSnap.key ?: continue
+                    if (habitId.isEmpty()) continue
+                    val dates = mutableSetOf<String>()
+                    for (dateSnap in habitSnap.children) {
+                        val dateKey = dateSnap.key ?: continue
+                        val done = dateSnap.getValue(Boolean::class.java) ?: true
+                        if (done && dateKey.isNotEmpty()) dates.add(dateKey)
+                    }
+                    result[habitId] = dates
+                }
+                onResult(result)
+            }
+            .addOnFailureListener {
+                onResult(null)
+            }
+    }
     private val auth = FirebaseAuth.getInstance()
     private val db = FirebaseDatabase.getInstance(BuildConfig.DB_URL).reference
     private val uid get() = auth.currentUser?.uid ?: ""
