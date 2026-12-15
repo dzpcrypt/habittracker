@@ -1,4 +1,4 @@
-package com.example.habbittracker.ui.today
+package com.habittracker.app.ui.today
 
 import android.content.res.ColorStateList
 import android.graphics.Color
@@ -10,7 +10,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
-import com.example.habbittracker.R
+import com.habittracker.app.R
 
 class TodayHabitAdapter(
     private val onToggle: (TodayItem) -> Unit,
@@ -54,11 +54,8 @@ class TodayHabitAdapter(
         holder.iconBox.backgroundTintList =
             ColorStateList.valueOf(ContextCompat.getColor(context, getSoftColor(item.habit.color)))
 
-        if (item.streak > 0) {
-            holder.tvStreak.text = "Chuỗi ${item.streak} ngày"
-        } else {
-            holder.tvStreak.text = "Chưa có chuỗi"
-        }
+        // TODO TV3: thay bằng số ngày thật khi có StreakCalculator
+        holder.tvStreak.text = "Chuỗi –"
 
         if (item.done) {
             // Thẻ đã xong "lún" xuống 3dp nên padding trên/dưới đổi theo

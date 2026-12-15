@@ -1,10 +1,10 @@
-package com.example.habbittracker.ui.main
+package com.habittracker.app.ui.main
 
 import android.os.Bundle
 import android.view.View
 import android.widget.TextView
 import androidx.fragment.app.Fragment
-import com.example.habbittracker.R
+import com.habittracker.app.R
 
 // Tab tạm, chỉ hiện tên tab
 class PlaceholderFragment : Fragment(R.layout.fragment_placeholder) {
