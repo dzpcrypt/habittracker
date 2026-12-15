@@ -1,9 +1,10 @@
-package com.example.habbittracker
+package com.habittracker.app
 
 import android.os.Bundle
 import android.view.View
 import android.widget.ImageView
 import android.widget.TextView
+import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
@@ -11,9 +12,10 @@ import androidx.core.content.res.ResourcesCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.viewpager2.widget.ViewPager2
-import com.example.habbittracker.ui.main.MainPagerAdapter
+import com.habittracker.app.ui.main.MainPagerAdapter
 import com.google.android.material.tabs.TabLayout
 import com.google.android.material.tabs.TabLayoutMediator
+import com.google.firebase.auth.FirebaseAuth
 
 class MainActivity : AppCompatActivity() {
 
@@ -38,6 +40,23 @@ class MainActivity : AppCompatActivity() {
             insets
         }
 
+        // TODO TV2: xoa khi co man Dang nhap
+        val auth = FirebaseAuth.getInstance()
+        if (auth.currentUser == null) {
+            auth.signInWithEmailAndPassword("test@habit.com", "123456").addOnCompleteListener { task ->
+                if (task.isSuccessful) {
+                    setupTabs()
+                } else {
+                    Toast.makeText(this, "Đăng nhập test lỗi: ${task.exception?.message}", Toast.LENGTH_LONG).show()
+                }
+            }
+        } else {
+            setupTabs()
+        }
+    }
+
+    // Phải đăng nhập xong mới tạo tab, vì màn Hôm nay cần uid để đọc Firebase
+    private fun setupTabs() {
         pager = findViewById(R.id.pager)
         val tabs = findViewById<TabLayout>(R.id.tabs)
         pager.adapter = MainPagerAdapter(this)
