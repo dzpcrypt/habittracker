@@ -13,6 +13,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.viewpager2.widget.ViewPager2
 import com.habittracker.app.MainActivity
 import com.habittracker.app.R
+import com.habittracker.app.ui.setup.SetupActivity
 
 class OnboardingActivity : AppCompatActivity() {
 
@@ -67,8 +68,10 @@ class OnboardingActivity : AppCompatActivity() {
             if (pager.currentItem < pages.size - 1) {
                 pager.currentItem = pager.currentItem + 1
             } else {
-                // TODO TV2: mở RegisterActivity
-                finishOnboarding()
+                // TODO TV2: mở RegisterActivity, Đăng ký xong mới mở SetupActivity
+                saveSeen()
+                startActivity(Intent(this, SetupActivity::class.java))
+                finish()
             }
         }
         // TODO TV2: "Bỏ qua" và "Đăng nhập" mở LoginActivity
@@ -92,9 +95,13 @@ class OnboardingActivity : AppCompatActivity() {
     }
 
     // Lưu đã xem giới thiệu (A12 SharedPreferences) để lần sau màn chờ không mở lại
-    private fun finishOnboarding() {
+    private fun saveSeen() {
         val prefs = getSharedPreferences(PREFS, MODE_PRIVATE)
         prefs.edit().putBoolean(KEY_SEEN, true).apply()
+    }
+
+    private fun finishOnboarding() {
+        saveSeen()
         startActivity(Intent(this, MainActivity::class.java))
         finish()
     }

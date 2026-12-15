@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ô mục tiêu ở màn Setup: chọn = nền xanh nhạt viền xanh, chưa chọn = trắng viền đen -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_checked="true">
+        <shape android:shape="rectangle">
+            <solid android:color="@color/soft_green" />
+            <stroke android:width="2dp" android:color="@color/primary" />
+            <corners android:radius="16dp" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@color/white" />
+            <stroke android:width="2dp" android:color="@color/ink" />
+            <corners android:radius="16dp" />
+        </shape>
+    </item>
+</selector>
