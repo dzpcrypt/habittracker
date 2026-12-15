@@ -1,7 +1,7 @@
-package com.example.habbittracker.ui.today
+package com.habittracker.app.ui.today
 
 import androidx.lifecycle.ViewModel
-import com.example.habbittracker.data.model.Habit
+import com.habittracker.app.data.model.Habit
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow

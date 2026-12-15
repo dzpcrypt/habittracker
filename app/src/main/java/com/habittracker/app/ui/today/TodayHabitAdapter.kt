@@ -1,4 +1,4 @@
-package com.example.habbittracker.ui.today
+package com.habittracker.app.ui.today
 
 import android.content.res.ColorStateList
 import android.graphics.Color
@@ -10,7 +10,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
-import com.example.habbittracker.R
+import com.habittracker.app.R
 
 class TodayHabitAdapter(
     private val onToggle: (TodayItem) -> Unit,

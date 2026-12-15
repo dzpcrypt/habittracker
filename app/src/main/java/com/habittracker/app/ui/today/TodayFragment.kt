@@ -1,4 +1,4 @@
-package com.example.habbittracker.ui.today
+package com.habittracker.app.ui.today
 
 import android.os.Bundle
 import android.view.View
@@ -13,8 +13,8 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.example.habbittracker.MainActivity
-import com.example.habbittracker.R
+import com.habittracker.app.MainActivity
+import com.habittracker.app.R
 import kotlinx.coroutines.launch
 import java.time.DayOfWeek
 import java.time.format.DateTimeFormatter

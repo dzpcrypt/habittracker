@@ -3,13 +3,13 @@ plugins {
 }
 
 android {
-    namespace = "com.example.habbittracker"
+    namespace = "com.habittracker.app"
     compileSdk {
         version = release(37)
     }
 
     defaultConfig {
-        applicationId = "com.example.habbittracker"
+        applicationId = "com.habittracker.app"
         minSdk = 26 // java.time.LocalDate
         targetSdk = 37
         versionCode = 1
