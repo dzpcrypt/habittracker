@@ -1,11 +1,15 @@
 package com.habittracker.app.ui.addhabit
 
 import android.app.TimePickerDialog
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.view.View
+import android.widget.Button
+import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.ImageView
 import android.widget.LinearLayout
@@ -18,8 +22,13 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.widget.doAfterTextChanged
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
+import com.google.android.material.snackbar.Snackbar
 import com.google.android.material.materialswitch.MaterialSwitch
 import com.habittracker.app.R
+import kotlinx.coroutines.launch
 
 class AddHabitActivity : AppCompatActivity() {
 
@@ -42,6 +51,10 @@ class AddHabitActivity : AppCompatActivity() {
     private lateinit var iconRow2: LinearLayout
     private lateinit var colorRow: LinearLayout
     private lateinit var tvTime: TextView
+    private lateinit var edtDesc: EditText
+    private lateinit var tvDaysError: TextView
+    private lateinit var btnSave: Button
+    private lateinit var dayChecks: List<CheckBox>
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -61,6 +74,14 @@ class AddHabitActivity : AppCompatActivity() {
         iconRow2 = findViewById(R.id.iconRow2)
         colorRow = findViewById(R.id.colorRow)
         tvTime = findViewById(R.id.tvTime)
+        edtDesc = findViewById(R.id.edtDesc)
+        tvDaysError = findViewById(R.id.tvDaysError)
+        btnSave = findViewById(R.id.btnSave)
+        // Thứ tự T2..CN khớp với repeatDays 1..7
+        dayChecks = listOf(
+            findViewById(R.id.cbMon), findViewById(R.id.cbTue), findViewById(R.id.cbWed), findViewById(R.id.cbThu),
+            findViewById(R.id.cbFri), findViewById(R.id.cbSat), findViewById(R.id.cbSun)
+        )
         val switchRemind = findViewById<MaterialSwitch>(R.id.switchRemind)
 
         findViewById<View>(R.id.btnBack).setOnClickListener { finish() }
@@ -70,7 +91,20 @@ class AddHabitActivity : AppCompatActivity() {
             Toast.makeText(this, "Thư viện mẫu (TV3)", Toast.LENGTH_SHORT).show()
         }
 
-        edtName.doAfterTextChanged { updatePreview() }
+        edtName.doAfterTextChanged {
+            updatePreview()
+            edtName.setBackgroundResource(R.drawable.bg_edit_name)
+        }
+
+        // Mới mở màn thì mặc định chọn đủ 7 ngày
+        if (savedInstanceState == null) {
+            for (cb in dayChecks) cb.isChecked = true
+        }
+        for (cb in dayChecks) {
+            cb.setOnCheckedChangeListener { _, _ -> tvDaysError.visibility = View.GONE }
+        }
+
+        btnSave.setOnClickListener { onSaveClick() }
 
         // Nhắc nhở: tắt thì ẩn ô giờ
         switchRemind.isChecked = vm.remind
@@ -85,6 +119,74 @@ class AddHabitActivity : AppCompatActivity() {
         showIcons()
         showColors()
         updatePreview()
+
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                launch {
+                    vm.saving.collect { isSaving ->
+                        btnSave.isEnabled = !isSaving
+                        btnSave.text = if (isSaving) "Đang lưu..." else "Lưu thói quen"
+                    }
+                }
+                launch {
+                    vm.saved.collect { isSaved -> if (isSaved) finish() }
+                }
+                launch {
+                    vm.error.collect { message ->
+                        if (message.isNotEmpty()) {
+                            Snackbar.make(btnSave, message, Snackbar.LENGTH_LONG).show()
+                            vm.clearError()
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private fun onSaveClick() {
+        val name = edtName.text.toString().trim()
+        val days = mutableListOf<Int>()
+        for (i in dayChecks.indices) {
+            if (dayChecks[i].isChecked) days.add(i + 1)
+        }
+
+        if (name.isEmpty()) {
+            showNameError("Vui lòng nhập tên thói quen")
+            return
+        }
+        if (vm.isDuplicate(name)) {
+            showNameError("Tên này đã có, hãy đặt tên khác")
+            return
+        }
+        if (days.isEmpty()) {
+            tvDaysError.visibility = View.VISIBLE
+            return
+        }
+        if (!isOnline()) {
+            Snackbar.make(btnSave, "Không có kết nối mạng", Snackbar.LENGTH_LONG).show()
+            return
+        }
+
+        vm.save(
+            name,
+            edtDesc.text.toString().trim(),
+            iconKeys[vm.iconIndex],
+            colors[vm.colorIndex],
+            days
+        )
+    }
+
+    private fun showNameError(message: String) {
+        edtName.setBackgroundResource(R.drawable.bg_edit_name_error)
+        edtName.error = message
+        edtName.requestFocus()
+    }
+
+    // Mất mạng thì Firebase không gọi callback, nút Lưu sẽ treo nên phải kiểm tra trước
+    private fun isOnline(): Boolean {
+        val cm = getSystemService(ConnectivityManager::class.java)
+        val caps = cm.getNetworkCapabilities(cm.activeNetwork) ?: return false
+        return caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
     }
 
     // Khung "Xem trước" đổi theo tên, icon, màu đang chọn
