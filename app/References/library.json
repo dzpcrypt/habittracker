@@ -1,0 +1,26 @@
+[
+  { "name": "Uống 2 lít nước", "description": "Chia 8 cốc trong ngày", "category": "Sức khỏe", "icon": "water", "color": "#0E7C6B" },
+  { "name": "Tập thể dục 30 phút", "description": "Chạy bộ hoặc tập tại nhà", "category": "Sức khỏe", "icon": "dumbbell", "color": "#C2410C" },
+  { "name": "Đi bộ 8.000 bước", "description": "Vận động nhẹ mỗi ngày", "category": "Sức khỏe", "icon": "run", "color": "#15803D" },
+  { "name": "Ăn rau xanh mỗi bữa", "description": "Ít nhất một phần rau", "category": "Sức khỏe", "icon": "heart", "color": "#0E7C6B" },
+
+  { "name": "Đọc sách 20 phút", "description": "Trước khi ngủ", "category": "Học tập", "icon": "book", "color": "#15803D" },
+  { "name": "Học từ vựng tiếng Anh", "description": "10 từ mỗi ngày", "category": "Học tập", "icon": "globe", "color": "#1D4ED8" },
+  { "name": "Ôn bài 30 phút", "description": "Xem lại bài đã học trong ngày", "category": "Học tập", "icon": "book", "color": "#1D4ED8" },
+  { "name": "Luyện nghe tiếng Anh", "description": "Nghe podcast hoặc video 15 phút", "category": "Học tập", "icon": "music", "color": "#7E22CE" },
+
+  { "name": "Thiền 10 phút", "description": "Tập trung vào hơi thở", "category": "Tinh thần", "icon": "heart", "color": "#7E22CE" },
+  { "name": "Viết nhật ký biết ơn", "description": "Ghi 3 điều tốt đẹp trong ngày", "category": "Tinh thần", "icon": "book", "color": "#C2410C" },
+  { "name": "Nghe nhạc thư giãn", "description": "Giảm căng thẳng cuối ngày", "category": "Tinh thần", "icon": "music", "color": "#7E22CE" },
+  { "name": "Gọi điện cho người thân", "description": "Hỏi thăm gia đình hoặc bạn bè", "category": "Tinh thần", "icon": "heart", "color": "#C2410C" },
+
+  { "name": "Ngủ trước 23:00", "description": "Tắt màn hình sớm", "category": "Ngủ", "icon": "moon", "color": "#1D4ED8" },
+  { "name": "Không dùng điện thoại trước khi ngủ", "description": "Ít nhất 30 phút", "category": "Ngủ", "icon": "moon", "color": "#0E7C6B" },
+  { "name": "Thức dậy lúc 6:30", "description": "Giờ thức dậy cố định mỗi ngày", "category": "Ngủ", "icon": "moon", "color": "#C2410C" },
+  { "name": "Không cà phê sau 15:00", "description": "Giúp dễ ngủ hơn", "category": "Ngủ", "icon": "water", "color": "#7E22CE" },
+
+  { "name": "Lên kế hoạch ngày mai", "description": "Ghi 3 việc quan trọng", "category": "Năng suất", "icon": "book", "color": "#C2410C" },
+  { "name": "Dọn bàn làm việc", "description": "5 phút mỗi tối", "category": "Năng suất", "icon": "run", "color": "#15803D" },
+  { "name": "Làm việc tập trung 25 phút", "description": "Một phiên Pomodoro không xem điện thoại", "category": "Năng suất", "icon": "globe", "color": "#1D4ED8" },
+  { "name": "Xem lại việc đã làm", "description": "Tổng kết cuối ngày", "category": "Năng suất", "icon": "book", "color": "#0E7C6B" }
+  ]

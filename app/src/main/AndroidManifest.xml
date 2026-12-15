@@ -25,19 +25,26 @@
         </activity>
 
         <activity
+            android:name=".ui.library.LibraryActivity"
+            android:exported="false" />
+
+        <activity
             android:name=".ui.TermsActivity"
             android:exported="false" />
 
         <activity
             android:name=".ui.onboarding.OnboardingActivity"
             android:exported="false" />
+
         <activity
             android:name=".ui.setup.SetupActivity"
             android:exported="false" />
+
         <activity
             android:name=".MainActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
+
         <activity
             android:name=".ui.addhabit.AddHabitActivity"
             android:exported="false"
