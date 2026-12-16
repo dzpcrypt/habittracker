@@ -1,8 +1,5 @@
 package com.habittracker.app.ui.badges
 
-import androidx.lifecycle.ViewModel
-import com.habittracker.app.data.model.Habit
-import com.habittracker.app.util.StreakCalculator
 import android.content.res.ColorStateList
 import android.graphics.Color
 import android.os.Bundle
@@ -20,6 +17,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import com.google.android.material.snackbar.Snackbar
 import com.habittracker.app.R
 import kotlinx.coroutines.launch
 import java.time.format.DateTimeFormatter
@@ -58,6 +56,14 @@ class BadgesActivity : AppCompatActivity() {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 launch { vm.ui.collect { render() } }
                 launch { vm.selected.collect { render() } }
+                launch {
+                    vm.error.collect { msg ->
+                        if (msg.isNotEmpty()) {
+                            Snackbar.make(findViewById(R.id.root), msg, Snackbar.LENGTH_LONG).show()
+                            vm.clearError()
+                        }
+                    }
+                }
             }
         }
     }
