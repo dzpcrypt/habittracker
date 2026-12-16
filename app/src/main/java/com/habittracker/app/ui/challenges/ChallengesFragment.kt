@@ -12,7 +12,11 @@ import android.content.Context
 
 import android.content.Intent
 
+import android.content.res.ColorStateList
+
 import android.graphics.Color
+
+import android.graphics.Typeface
 
 import android.os.Bundle
 
@@ -42,7 +46,11 @@ import android.widget.TextView
 
 import android.widget.Toast
 
+import androidx.core.content.ContextCompat
+
 import androidx.core.content.edit
+
+import androidx.core.content.res.ResourcesCompat
 
 import androidx.fragment.app.Fragment
 
@@ -152,7 +160,13 @@ class ChallengesFragment : Fragment() {
 
         val totalDays: Int,
 
-        val description: String
+        val description: String,
+
+        val iconRes: Int,
+
+        val bgHex: String,
+
+        val tintHex: String
 
     )
 
@@ -178,13 +192,13 @@ class ChallengesFragment : Fragment() {
 
     private val templates = listOf(
 
-        ChallengeTemplate("30 Ngày Dậy Sớm", 30, "Thức dậy đúng giờ và điểm danh mỗi sáng"),
+        ChallengeTemplate("21 ngày dậy sớm", 21, "Dậy trước 6 giờ · 21 ngày", R.drawable.ic_sun, "#FFF0E5", "#C2410C"),
 
-        ChallengeTemplate("21 Ngày Đọc Sách", 21, "Đọc ít nhất 15 trang sách mỗi ngày"),
+        ChallengeTemplate("7 ngày uống đủ nước", 7, "2 lít mỗi ngày · 7 ngày", R.drawable.ic_water, "#E7F6EC", "#15803D"),
 
-        ChallengeTemplate("14 Ngày Uống Đủ Nước", 14, "Uống đủ 2 lít nước mỗi ngày liên tục"),
+        ChallengeTemplate("Mùa thi không trì hoãn", 14, "Học 2 tiếng mỗi ngày · 14 ngày", R.drawable.ic_note, "#F2ECFC", "#6D3FC8"),
 
-        ChallengeTemplate("7 Ngày Không Trì Hoãn", 7, "Hoàn thành thói quen chính trước 20h mỗi ngày")
+        ChallengeTemplate("Detox mạng xã hội", 10, "Dưới 1 tiếng mỗi ngày · 10 ngày", R.drawable.ic_heart, "#E6F5F3", "#0F766E")
 
     )
 
@@ -294,31 +308,9 @@ class ChallengesFragment : Fragment() {
 
             orientation = LinearLayout.VERTICAL
 
-            setBackgroundColor(Color.WHITE)
+            setBackgroundResource(R.drawable.bg_card)
 
             setPadding(dp(18), dp(20), dp(18), dp(20))
-
-            visibility = View.GONE
-
-        }
-
-
-
-        val tvEmptyMessage = TextView(ctx).apply {
-
-            text = "Bạn chưa tham gia thử thách nào. Hãy tạo thử thách mới, chọn mẫu hoặc nhập mã mời để bắt đầu."
-
-            setTextColor(Color.parseColor("#13211A"))
-
-            textSize = 15f
-
-        }
-
-
-
-        val actionRow = LinearLayout(ctx).apply {
-
-            orientation = LinearLayout.HORIZONTAL
 
             val lp = LinearLayout.LayoutParams(
 
@@ -328,67 +320,31 @@ class ChallengesFragment : Fragment() {
 
             )
 
-            lp.topMargin = dp(14)
+            lp.bottomMargin = dp(14)
 
             layoutParams = lp
+
+            visibility = View.GONE
 
         }
 
 
 
-        val btnEmptyCreate = Button(ctx).apply {
+        val tvEmptyMessage = TextView(ctx).apply {
 
-            text = "Tạo thử thách"
-
-            isAllCaps = false
-
-            setBackgroundColor(Color.parseColor("#FFCF3F"))
+            text = "Bạn chưa tham gia thử thách nào. Hãy tạo thử thách mới, chọn mẫu hoặc nhập mã mời bên dưới để bắt đầu."
 
             setTextColor(Color.parseColor("#13211A"))
 
-            val lp = LinearLayout.LayoutParams(0, dp(46), 1f)
+            textSize = 15f
 
-            lp.marginEnd = dp(6)
-
-            layoutParams = lp
-
-            setOnClickListener { showCreateChallengeDialog() }
+            typeface = ResourcesCompat.getFont(ctx, R.font.lexend_regular)
 
         }
 
 
-
-        val btnEmptyJoin = Button(ctx).apply {
-
-            text = "Nhập mã"
-
-            isAllCaps = false
-
-            setBackgroundColor(Color.parseColor("#E6EBE1"))
-
-            setTextColor(Color.parseColor("#13211A"))
-
-            val lp = LinearLayout.LayoutParams(0, dp(46), 1f)
-
-            lp.marginStart = dp(6)
-
-            layoutParams = lp
-
-            setOnClickListener { showJoinChallengeDialog() }
-
-        }
-
-
-
-        actionRow.addView(btnEmptyCreate)
-
-        actionRow.addView(btnEmptyJoin)
 
         emptyChallengeBox.addView(tvEmptyMessage)
-
-        emptyChallengeBox.addView(actionRow)
-
-
 
         (sectionMine as? ViewGroup)?.addView(emptyChallengeBox, 0)
 
@@ -456,11 +412,17 @@ class ChallengesFragment : Fragment() {
 
         sectionTemplates.visibility = View.GONE
 
-        btnTabMine.setBackgroundColor(Color.WHITE)
+        btnTabTemplates.text = "Mẫu thử thách"
+
+        btnTabMine.backgroundTintList = null
+
+        btnTabMine.setBackgroundResource(R.drawable.bg_segment_selected)
 
         btnTabMine.setTextColor(Color.parseColor("#13211A"))
 
-        btnTabTemplates.setBackgroundColor(Color.TRANSPARENT)
+        btnTabTemplates.backgroundTintList = null
+
+        btnTabTemplates.background = null
 
         btnTabTemplates.setTextColor(Color.parseColor("#56635B"))
 
@@ -474,11 +436,17 @@ class ChallengesFragment : Fragment() {
 
         sectionTemplates.visibility = View.VISIBLE
 
-        btnTabTemplates.setBackgroundColor(Color.WHITE)
+        btnTabTemplates.text = "Mẫu thử thách"
+
+        btnTabTemplates.backgroundTintList = null
+
+        btnTabTemplates.setBackgroundResource(R.drawable.bg_segment_selected)
 
         btnTabTemplates.setTextColor(Color.parseColor("#13211A"))
 
-        btnTabMine.setBackgroundColor(Color.TRANSPARENT)
+        btnTabMine.backgroundTintList = null
+
+        btnTabMine.background = null
 
         btnTabMine.setTextColor(Color.parseColor("#56635B"))
 
@@ -492,17 +460,23 @@ class ChallengesFragment : Fragment() {
 
         containerTemplates.removeAllViews()
 
+        val semiBold = ResourcesCompat.getFont(ctx, R.font.lexend_semibold)
+
+        val regular = ResourcesCompat.getFont(ctx, R.font.lexend_regular)
+
 
 
         for (item in templates) {
 
             val card = LinearLayout(ctx).apply {
 
-                orientation = LinearLayout.VERTICAL
+                orientation = LinearLayout.HORIZONTAL
 
-                setBackgroundColor(Color.WHITE)
+                gravity = Gravity.CENTER_VERTICAL
 
-                setPadding(dp(16), dp(14), dp(16), dp(14))
+                setBackgroundResource(R.drawable.bg_card)
+
+                setPadding(dp(14), dp(14), dp(14), dp(14))
 
                 val lp = LinearLayout.LayoutParams(
 
@@ -512,7 +486,41 @@ class ChallengesFragment : Fragment() {
 
                 )
 
-                lp.bottomMargin = dp(10)
+                lp.bottomMargin = dp(12)
+
+                layoutParams = lp
+
+            }
+
+
+
+            val iconBox = ImageView(ctx).apply {
+
+                setBackgroundResource(R.drawable.bg_icon_soft)
+
+                backgroundTintList = ColorStateList.valueOf(Color.parseColor(item.bgHex))
+
+                setImageResource(item.iconRes)
+
+                setColorFilter(Color.parseColor(item.tintHex))
+
+                setPadding(dp(10), dp(10), dp(10), dp(10))
+
+                layoutParams = LinearLayout.LayoutParams(dp(44), dp(44))
+
+            }
+
+
+
+            val textCol = LinearLayout(ctx).apply {
+
+                orientation = LinearLayout.VERTICAL
+
+                val lp = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+
+                lp.marginStart = dp(12)
+
+                lp.marginEnd = dp(10)
 
                 layoutParams = lp
 
@@ -522,11 +530,13 @@ class ChallengesFragment : Fragment() {
 
             val tvTitle = TextView(ctx).apply {
 
-                text = "${item.title} (${item.totalDays} ngày)"
+                text = item.title
 
                 setTextColor(Color.parseColor("#13211A"))
 
-                textSize = 16f
+                textSize = 15f
+
+                typeface = semiBold ?: Typeface.DEFAULT_BOLD
 
             }
 
@@ -540,6 +550,8 @@ class ChallengesFragment : Fragment() {
 
                 textSize = 13f
 
+                typeface = regular
+
                 val lp = LinearLayout.LayoutParams(
 
                     LinearLayout.LayoutParams.MATCH_PARENT,
@@ -548,7 +560,7 @@ class ChallengesFragment : Fragment() {
 
                 )
 
-                lp.topMargin = dp(4)
+                lp.topMargin = dp(3)
 
                 layoutParams = lp
 
@@ -558,25 +570,37 @@ class ChallengesFragment : Fragment() {
 
             val btnUse = Button(ctx).apply {
 
-                text = "Dùng mẫu này"
+                text = "Tạo"
 
                 isAllCaps = false
 
-                setBackgroundColor(Color.parseColor("#FFCF3F"))
+                backgroundTintList = null
 
-                setTextColor(Color.parseColor("#13211A"))
+                setBackgroundResource(R.drawable.bg_button_outline)
 
-                val lp = LinearLayout.LayoutParams(
+                setTextColor(ContextCompat.getColor(ctx, R.color.primary))
+
+                textSize = 14f
+
+                typeface = semiBold ?: Typeface.DEFAULT_BOLD
+
+                minWidth = 0
+
+                minimumWidth = 0
+
+                minHeight = 0
+
+                minimumHeight = 0
+
+                setPadding(dp(18), dp(8), dp(18), dp(8))
+
+                layoutParams = LinearLayout.LayoutParams(
 
                     LinearLayout.LayoutParams.WRAP_CONTENT,
 
-                    dp(40)
+                    dp(38)
 
                 )
-
-                lp.topMargin = dp(10)
-
-                layoutParams = lp
 
                 setOnClickListener {
 
@@ -590,9 +614,13 @@ class ChallengesFragment : Fragment() {
 
 
 
-            card.addView(tvTitle)
+            textCol.addView(tvTitle)
 
-            card.addView(tvDesc)
+            textCol.addView(tvDesc)
+
+            card.addView(iconBox)
+
+            card.addView(textCol)
 
             card.addView(btnUse)
 

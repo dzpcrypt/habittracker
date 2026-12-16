@@ -33,7 +33,7 @@
                     android:fontFamily="@font/lexend_bold" android:text="Tài khoản demo" />
                 <TextView style="@style/Text.Small"
                     android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp" android:text="demo@habit.vn · Demo1234" />
+                    android:layout_marginTop="2dp" android:text="test@habit.com · 123456" />
             </LinearLayout>
             <Button android:id="@+id/btnFillDemo"
                 android:layout_width="wrap_content" android:layout_height="40dp"
