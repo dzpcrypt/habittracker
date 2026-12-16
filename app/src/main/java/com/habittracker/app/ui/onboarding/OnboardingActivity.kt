@@ -11,9 +11,9 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.viewpager2.widget.ViewPager2
-import com.habittracker.app.MainActivity
 import com.habittracker.app.R
-import com.habittracker.app.ui.setup.SetupActivity
+import com.habittracker.app.ui.auth.LoginActivity
+import com.habittracker.app.ui.auth.RegisterActivity
 
 class OnboardingActivity : AppCompatActivity() {
 
@@ -68,15 +68,13 @@ class OnboardingActivity : AppCompatActivity() {
             if (pager.currentItem < pages.size - 1) {
                 pager.currentItem = pager.currentItem + 1
             } else {
-                // TODO TV2: mở RegisterActivity, Đăng ký xong mới mở SetupActivity
                 saveSeen()
-                startActivity(Intent(this, SetupActivity::class.java))
+                startActivity(Intent(this, RegisterActivity::class.java))
                 finish()
             }
         }
-        // TODO TV2: "Bỏ qua" và "Đăng nhập" mở LoginActivity
-        btnSkip.setOnClickListener { finishOnboarding() }
-        findViewById<View>(R.id.btnLogin).setOnClickListener { finishOnboarding() }
+        btnSkip.setOnClickListener { openLogin() }
+        findViewById<View>(R.id.btnLogin).setOnClickListener { openLogin() }
     }
 
     // Trang cuối: nút đổi chữ "Bắt đầu ngay" và ẩn "Bỏ qua"; chấm đang chọn dài 28dp
@@ -100,9 +98,9 @@ class OnboardingActivity : AppCompatActivity() {
         prefs.edit().putBoolean(KEY_SEEN, true).apply()
     }
 
-    private fun finishOnboarding() {
+    private fun openLogin() {
         saveSeen()
-        startActivity(Intent(this, MainActivity::class.java))
+        startActivity(Intent(this, LoginActivity::class.java))
         finish()
     }
 
