@@ -29,6 +29,18 @@
             android:exported="false" />
 
         <activity
+            android:name=".ui.detail.HabitDetailActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ui.badges.BadgesActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ui.rewards.RewardsActivity"
+            android:exported="false" />
+
+        <activity
             android:name=".ui.TermsActivity"
             android:exported="false" />
 
@@ -53,16 +65,26 @@
         <activity
             android:name="com.habittracker.app.ui.focus.FocusTimerActivity"
             android:exported="false" />
-        <activity android:name=".ui.auth.LoginActivity" android:exported="false" />
-        <activity android:name=".ui.auth.RegisterActivity" android:exported="false" />
+
+        <activity
+            android:name=".ui.auth.LoginActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ui.auth.RegisterActivity"
+            android:exported="false" />
+
         <activity
             android:name=".ui.auth.ForgotPasswordActivity"
             android:exported="false" />
+
         <activity
             android:name=".ui.auth.ProfileActivity"
             android:exported="false" />
+
         <activity
             android:name=".ui.profile.AccountActivity"
             android:exported="false" />
     </application>
+
 </manifest>
