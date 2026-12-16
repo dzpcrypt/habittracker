@@ -12,6 +12,7 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
+import com.google.firebase.auth.FirebaseAuth
 import com.habittracker.app.R
 import com.habittracker.app.ui.auth.AuthViewModel
 import com.habittracker.app.ui.auth.LoginActivity
@@ -27,9 +28,9 @@ class ProfileFragment : Fragment(R.layout.fragment_profile) {
     private val milestones = listOf(3, 5, 8, 12, 20)
 
     data class ProfileData(
-        val displayName: String = "Minh Anh",
-        val email: String = "minhanh@gmail.com",
-        val isSynced: Boolean = true,
+        val displayName: String,
+        val email: String,
+        val isSynced: Boolean,
         val bestStreak: Int = 12,
         val completions: Int = 86,
         val badgesCount: Int = 2,
@@ -66,8 +67,19 @@ class ProfileFragment : Fragment(R.layout.fragment_profile) {
         val rowSettings = view.findViewById<LinearLayout>(R.id.rowSettings)
         val rowLogout = view.findViewById<LinearLayout>(R.id.rowLogout)
 
-        // Hiển thị số liệu mẫu ban đầu trong lúc chờ LogRepository / StreakCalculator / Firestore
-        val profileData = ProfileData()
+        // Lấy tên và email thật từ FirebaseAuth.getInstance().currentUser
+        val currentUser = FirebaseAuth.getInstance().currentUser
+        val realName = currentUser?.displayName?.takeIf { it.isNotBlank() }
+            ?: currentUser?.email?.substringBefore("@")?.takeIf { it.isNotBlank() }
+            ?: "Người dùng"
+        val realEmail = currentUser?.email ?: ""
+
+        val profileData = ProfileData(
+            displayName = realName,
+            email = realEmail,
+            isSynced = currentUser != null
+        )
+
         renderProfile(
             data = profileData,
             ivAvatar = ivAvatar,
@@ -102,7 +114,6 @@ class ProfileFragment : Fragment(R.layout.fragment_profile) {
         rowJournal.setOnClickListener {
             Toast.makeText(requireContext(), "Nhật ký", Toast.LENGTH_SHORT).show()
         }
-
         rowTemplates.setOnClickListener {
             Toast.makeText(requireContext(), "Thư viện thói quen mẫu", Toast.LENGTH_SHORT).show()
         }

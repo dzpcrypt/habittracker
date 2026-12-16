@@ -6,10 +6,7 @@ import androidx.viewpager2.adapter.FragmentStateAdapter
 import com.example.habbittracker.ui.challenges.ChallengesFragment
 import com.habittracker.app.ui.StatsFragment
 import com.habittracker.app.ui.habit.HabitListFragment
-<<<<<<< HEAD
-=======
 import com.habittracker.app.ui.profile.ProfileFragment
->>>>>>> origin/dev
 import com.habittracker.app.ui.today.TodayFragment
 
 class MainPagerAdapter(activity: FragmentActivity) : FragmentStateAdapter(activity) {
@@ -22,8 +19,6 @@ class MainPagerAdapter(activity: FragmentActivity) : FragmentStateAdapter(activi
             1 -> HabitListFragment()
             2 -> StatsFragment()
             3 -> ChallengesFragment()
-            else -> PlaceholderFragment.newInstance("Tôi")
-            3 -> PlaceholderFragment.newInstance("Thử thách")
             else -> ProfileFragment()
         }
     }
