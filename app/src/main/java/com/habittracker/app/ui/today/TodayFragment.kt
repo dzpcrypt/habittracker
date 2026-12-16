@@ -35,6 +35,7 @@ class TodayFragment : Fragment(R.layout.fragment_today) {
     private lateinit var tvDayLabel: TextView
     private lateinit var tvAvatar: TextView
     private lateinit var ivAvatar: ImageView
+    private lateinit var bellDot: View
     private lateinit var daysRow: LinearLayout
     private lateinit var tvDone: TextView
     private lateinit var tvTotal: TextView
@@ -76,7 +77,9 @@ class TodayFragment : Fragment(R.layout.fragment_today) {
         }
         tvAvatar = view.findViewById(R.id.tvAvatar)
         ivAvatar = view.findViewById(R.id.ivAvatar)
+        bellDot = view.findViewById(R.id.bellDot)
         updateAvatarInitials()
+        updateBellDot()
         view.findViewById<View>(R.id.avatarBox).setOnClickListener {
             (requireActivity() as MainActivity).openTab(4)
         }
@@ -220,6 +223,21 @@ class TodayFragment : Fragment(R.layout.fragment_today) {
     override fun onResume() {
         super.onResume()
         updateAvatarInitials()
+        updateBellDot()
+    }
+
+    // Ẩn chấm đỏ trên nút chuông khi người dùng đã bấm Đọc hết trong hôm nay
+    private fun updateBellDot() {
+        val uid = FirebaseAuth.getInstance().currentUser?.uid ?: "guest"
+        val prefs = requireContext().getSharedPreferences("notif_prefs", android.content.Context.MODE_PRIVATE)
+        val todayKey = LocalDate.now().toString()
+        val lastDay = prefs.getString("last_day_$uid", "")
+        val hasUnread = if (lastDay == todayKey) {
+            prefs.getBoolean("has_unread_$uid", true)
+        } else {
+            true
+        }
+        bellDot.visibility = if (hasUnread) View.VISIBLE else View.GONE
     }
 
     // Đồng bộ ảnh đại diện avatar_<uid>.jpg (hoặc 2 chữ cái đầu) khớp với Tab Tôi

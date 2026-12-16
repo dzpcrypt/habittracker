@@ -1,7 +1,10 @@
 package com.habittracker.app
 
+import android.Manifest
 import android.app.TimePickerDialog
 import android.content.Context
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import android.view.View
 import android.widget.AdapterView
@@ -14,6 +17,10 @@ import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.SwitchCompat
+import androidx.core.app.ActivityCompat
+import androidx.core.content.ContextCompat
+import com.habittracker.app.util.Prefs
+import com.habittracker.app.util.ReminderScheduler
 import java.util.Locale
 
 class SettingsActivity : AppCompatActivity() {
@@ -53,6 +60,22 @@ class SettingsActivity : AppCompatActivity() {
         switchAllowNotification.setOnCheckedChangeListener { _, isChecked ->
             allowNotification = isChecked
             prefs.edit().putBoolean("allow_notification", isChecked).apply()
+            Prefs.setRemindersOn(this, isChecked)
+            if (isChecked) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                    ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
+                    != PackageManager.PERMISSION_GRANTED
+                ) {
+                    ActivityCompat.requestPermissions(
+                        this,
+                        arrayOf(Manifest.permission.POST_NOTIFICATIONS),
+                        1002
+                    )
+                }
+                for (item in Prefs.allReminders(this)) {
+                    ReminderScheduler.scheduleSaved(this, item.id, item.name, item.time)
+                }
+            }
             updateNotificationPreviewState()
         }
 

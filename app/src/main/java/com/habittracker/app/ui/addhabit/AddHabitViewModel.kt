@@ -1,8 +1,10 @@
 package com.habittracker.app.ui.addhabit
 
+import android.content.Context
 import androidx.lifecycle.ViewModel
 import com.habittracker.app.data.model.Habit
 import com.habittracker.app.data.repository.HabitRepository
+import com.habittracker.app.util.ReminderScheduler
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -63,7 +65,8 @@ class AddHabitViewModel : ViewModel() {
         return false
     }
 
-    fun save(name: String, desc: String, icon: String, color: String, days: List<Int>) {
+    fun save(context: Context, name: String, desc: String, icon: String, color: String, days: List<Int>) {
+        val appContext = context.applicationContext
         val habit = Habit(
             name = name,
             description = desc,
@@ -75,7 +78,11 @@ class AddHabitViewModel : ViewModel() {
         val onDone: (String?) -> Unit = { err ->
             _saving.value = false
             if (err == null) {
-                // TODO TV5: ReminderScheduler.schedule(context, habit) nếu reminderTime khác ""
+                if (habit.reminderTime.isNotBlank()) {
+                    ReminderScheduler.schedule(appContext, habit)
+                } else if (habit.id.isNotBlank()) {
+                    ReminderScheduler.cancel(appContext, habit.id)
+                }
                 _saved.value = true
             } else {
                 _error.value = "Không lưu được: $err"
@@ -97,13 +104,14 @@ class AddHabitViewModel : ViewModel() {
         }
     }
 
-    fun delete() {
+    fun delete(context: Context) {
         val id = editId ?: return
+        val appContext = context.applicationContext
         _saving.value = true
         habitRepo.deleteHabit(id) { err ->
             _saving.value = false
             if (err == null) {
-                // TODO TV5: ReminderScheduler.cancel(context, id)
+                ReminderScheduler.cancel(appContext, id)
                 _saved.value = true
             } else {
                 _error.value = "Không xoá được: $err"

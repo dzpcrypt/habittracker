@@ -29,7 +29,7 @@ object ReminderScheduler {
         scheduleAt(c, h.id, h.name, hh, mm)
     }
 
-    fun scheduleSaved(c: Context, id: String, name: String, time: String) {
+    fun scheduleSaved(c: Context, id: String, name: String, time: String, nextDay: Boolean = false) {
         if (!Prefs.remindersOn(c)) return
         val parts = time.split(":")
         if (parts.size != 2) return
@@ -37,12 +37,12 @@ object ReminderScheduler {
         val mm = parts[1].toIntOrNull() ?: return
         if (hh !in 0..23 || mm !in 0..59) return
 
-        scheduleAt(c, id, name, hh, mm)
+        scheduleAt(c, id, name, hh, mm, nextDay)
     }
 
-    private fun scheduleAt(c: Context, id: String, name: String, hh: Int, mm: Int) {
+    private fun scheduleAt(c: Context, id: String, name: String, hh: Int, mm: Int, nextDay: Boolean = false) {
         var target: LocalDateTime = LocalDate.now().atTime(hh, mm)
-        if (target.isBefore(LocalDateTime.now())) {
+        if (nextDay || !target.isAfter(LocalDateTime.now())) {
             target = target.plusDays(1)
         }
         val triggerMs = target.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()

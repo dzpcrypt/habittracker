@@ -228,6 +228,7 @@ class AddHabitActivity : AppCompatActivity() {
         }
 
         vm.save(
+            applicationContext,
             name,
             edtDesc.text.toString().trim(),
             iconKeys[vm.iconIndex],
@@ -261,7 +262,7 @@ class AddHabitActivity : AppCompatActivity() {
             .setNegativeButton("Hủy", null)
             .setPositiveButton("Xóa") { _, _ ->
                 if (isOnline()) {
-                    vm.delete()
+                    vm.delete(applicationContext)
                 } else {
                     Snackbar.make(btnSave, "Không có kết nối mạng", Snackbar.LENGTH_LONG).show()
                 }

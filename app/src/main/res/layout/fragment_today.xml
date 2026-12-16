@@ -76,6 +76,7 @@
                         app:tint="@color/ink" />
 
                     <View
+                        android:id="@+id/bellDot"
                         android:layout_width="8dp"
                         android:layout_height="8dp"
                         android:layout_gravity="top|end"

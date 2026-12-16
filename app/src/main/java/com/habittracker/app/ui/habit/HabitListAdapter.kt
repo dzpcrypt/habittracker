@@ -22,15 +22,25 @@ class HabitListAdapter(
 ) : RecyclerView.Adapter<HabitListAdapter.HabitViewHolder>() {
 
     private var items: List<Habit> = emptyList()
+    private var isGridMode: Boolean = false
 
     inner class HabitViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
         val iconBox: FrameLayout = itemView.findViewById(R.id.iconBox)
         val ivHabitIcon: ImageView = itemView.findViewById(R.id.ivHabitIcon)
+        val layoutHabitText: View = itemView.findViewById(R.id.layoutHabitText)
+        val gridSpacer: View = itemView.findViewById(R.id.gridSpacer)
         val tvHabitTitle: TextView = itemView.findViewById(R.id.tvHabitTitle)
         val tvHabitSubtitle: TextView = itemView.findViewById(R.id.tvHabitSubtitle)
         val tvHabitMeta: TextView = itemView.findViewById(R.id.tvHabitMeta)
         val btnEditHabit: ImageButton = itemView.findViewById(R.id.btnEditHabit)
         val btnDeleteHabit: ImageButton = itemView.findViewById(R.id.btnDeleteHabit)
+    }
+
+    fun setGridMode(grid: Boolean) {
+        if (isGridMode != grid) {
+            isGridMode = grid
+            notifyDataSetChanged()
+        }
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): HabitViewHolder {
@@ -41,15 +51,22 @@ class HabitListAdapter(
 
     override fun onBindViewHolder(holder: HabitViewHolder, position: Int) {
         val habit = items[position]
-        holder.tvHabitTitle.text = habit.name
-
-        if (habit.description.isBlank()) {
-            holder.tvHabitSubtitle.visibility = View.GONE
+        if (isGridMode) {
+            holder.layoutHabitText.visibility = View.GONE
+            holder.gridSpacer.visibility = View.VISIBLE
         } else {
-            holder.tvHabitSubtitle.visibility = View.VISIBLE
-            holder.tvHabitSubtitle.text = habit.description
+            holder.layoutHabitText.visibility = View.VISIBLE
+            holder.gridSpacer.visibility = View.GONE
+            holder.tvHabitTitle.text = habit.name
+
+            if (habit.description.isBlank()) {
+                holder.tvHabitSubtitle.visibility = View.GONE
+            } else {
+                holder.tvHabitSubtitle.visibility = View.VISIBLE
+                holder.tvHabitSubtitle.text = habit.description
+            }
+            holder.tvHabitMeta.text = formatMeta(habit)
         }
-        holder.tvHabitMeta.text = formatMeta(habit)
 
         holder.ivHabitIcon.setImageResource(iconRes(habit.icon))
         val color = try {

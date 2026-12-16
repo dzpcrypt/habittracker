@@ -1,5 +1,6 @@
 package com.habittracker.app.ui.notifications
 
+import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
@@ -15,6 +16,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.database.ValueEventListener
 import com.habittracker.app.R
 import com.habittracker.app.data.model.Habit
@@ -41,11 +43,17 @@ class NotificationsActivity : AppCompatActivity() {
 
     private var latestHabits: List<Habit> = emptyList()
     private var latestLogs: Map<String, Set<String>> = emptyMap()
+    private var hasLoadedHabits = false
     private val readIds = mutableSetOf<String>()
+    private var allReadToday = false
     private var currentItems: List<NotifItem> = emptyList()
 
     private lateinit var tvUnreadCount: TextView
     private lateinit var listToday: LinearLayout
+
+    private fun currentUid(): String = FirebaseAuth.getInstance().currentUser?.uid ?: "guest"
+
+    private fun notifPrefs() = getSharedPreferences("notif_prefs", Context.MODE_PRIVATE)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -60,15 +68,20 @@ class NotificationsActivity : AppCompatActivity() {
         tvUnreadCount = findViewById(R.id.tvUnreadCount)
         listToday = findViewById(R.id.listToday)
 
+        loadSavedReadState()
+
         findViewById<View>(R.id.btnBack).setOnClickListener { finish() }
         findViewById<View>(R.id.btnReadAll).setOnClickListener {
             for (item in currentItems) readIds.add(item.id)
+            allReadToday = true
+            saveReadState(forceAllRead = true)
             renderAll()
         }
 
         habitsListener = habitRepo.listenHabits(
             onChange = { habits ->
                 latestHabits = habits
+                hasLoadedHabits = true
                 rebuildRealNotifications()
             },
             onError = {}
@@ -76,11 +89,38 @@ class NotificationsActivity : AppCompatActivity() {
         logsListener = logRepo.listenAllLogs(
             onChange = { logs ->
                 latestLogs = logs
-                rebuildRealNotifications()
+                if (hasLoadedHabits) {
+                    rebuildRealNotifications()
+                }
             },
             onError = {}
         )
-        rebuildRealNotifications()
+    }
+
+    private fun loadSavedReadState() {
+        val uid = currentUid()
+        val todayKey = LocalDate.now().toString()
+        val prefs = notifPrefs()
+        val lastDay = prefs.getString("last_day_$uid", "")
+        if (lastDay == todayKey) {
+            val saved = prefs.getStringSet("read_ids_$uid", emptySet()) ?: emptySet()
+            readIds.addAll(saved)
+            allReadToday = !prefs.getBoolean("has_unread_$uid", true)
+        } else {
+            readIds.clear()
+            allReadToday = false
+        }
+    }
+
+    private fun saveReadState(forceAllRead: Boolean = false) {
+        val uid = currentUid()
+        val todayKey = LocalDate.now().toString()
+        val unreadCount = if (forceAllRead || allReadToday) 0 else currentItems.count { it.id !in readIds }
+        notifPrefs().edit()
+            .putString("last_day_$uid", todayKey)
+            .putStringSet("read_ids_$uid", HashSet(readIds))
+            .putBoolean("has_unread_$uid", unreadCount > 0)
+            .apply()
     }
 
     override fun onDestroy() {
@@ -101,28 +141,29 @@ class NotificationsActivity : AppCompatActivity() {
         if (todayHabits.isEmpty()) {
             list.add(
                 NotifItem(
-                    id = "welcome",
+                    id = "welcome_$todayKey",
                     text = "Chưa có thói quen nào hôm nay. Hãy thêm thói quen đầu tiên nhé!",
                     time = "Hôm nay",
                     iconRes = R.drawable.ic_bell,
                     bgHex = "#E7F6EC",
                     tintHex = "#15803D",
-                    unread = "welcome" !in readIds
+                    unread = !allReadToday && "welcome_$todayKey" !in readIds
                 )
             )
         } else {
             val firstUndone = undoneHabits.firstOrNull()
             if (firstUndone != null) {
                 val timeLabel = firstUndone.reminderTime.ifBlank { "Hôm nay" }
+                val id = "remind_${firstUndone.id}_$todayKey"
                 list.add(
                     NotifItem(
-                        id = "remind_${firstUndone.id}",
+                        id = id,
                         text = "Đến giờ làm ${firstUndone.name} rồi!",
                         time = timeLabel,
                         iconRes = R.drawable.ic_bell,
                         bgHex = "#E7F6EC",
                         tintHex = "#15803D",
-                        unread = "remind_${firstUndone.id}" !in readIds
+                        unread = !allReadToday && id !in readIds
                     )
                 )
             }
@@ -131,26 +172,28 @@ class NotificationsActivity : AppCompatActivity() {
             } else {
                 "Tiến độ hôm nay: bạn đã xong ${doneHabits.size}/${todayHabits.size} thói quen. Cố lên nhé!"
             }
+            val progressId = "progress_$todayKey"
             list.add(
                 NotifItem(
-                    id = "progress_$todayKey",
+                    id = progressId,
                     text = progressText,
                     time = "Hôm nay",
                     iconRes = R.drawable.ic_chart,
                     bgHex = "#FFF0E5",
                     tintHex = "#C2410C",
-                    unread = "progress_$todayKey" !in readIds
+                    unread = !allReadToday && progressId !in readIds
                 )
             )
         }
 
         currentItems = list
+        saveReadState()
         renderAll()
     }
 
     private fun renderAll() {
         for (item in currentItems) {
-            item.unread = item.id !in readIds
+            item.unread = !allReadToday && item.id !in readIds
         }
         val unreadCount = currentItems.count { it.unread }
         tvUnreadCount.text = if (unreadCount > 0) "$unreadCount thông báo chưa đọc" else "Tất cả đã đọc"
@@ -236,6 +279,10 @@ class NotificationsActivity : AppCompatActivity() {
         card.setOnClickListener {
             if (item.unread) {
                 readIds.add(item.id)
+                if (currentItems.all { it.id in readIds }) {
+                    allReadToday = true
+                }
+                saveReadState()
                 renderAll()
             }
         }
