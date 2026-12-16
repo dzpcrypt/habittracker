@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <integer-array name="tier_levels">
+        <item>1</item><item>3</item><item>5</item><item>8</item><item>12</item><item>20</item>
+    </integer-array>
+    <string-array name="tier_titles">
+        <item>Người mới</item><item>Tập sự</item><item>Chăm chỉ</item><item>Kiên định</item><item>Bậc thầy</item><item>Huyền thoại</item>
+    </string-array>
+    <string-array name="tier_frames">
+        <item>Không</item><item>Đồng</item><item>Bạc</item><item>Vàng</item><item>Ngọc</item><item>Huyền thoại</item>
+    </string-array>
+    <string-array name="tier_colors">
+        <item>Đen</item><item>Nâu đồng</item><item>Xanh lá</item><item>Cam</item><item>Xanh dương</item><item>Tím</item>
+    </string-array>
+</resources>

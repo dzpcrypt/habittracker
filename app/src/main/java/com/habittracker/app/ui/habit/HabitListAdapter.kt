@@ -9,27 +9,19 @@ import android.widget.FrameLayout
 import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.TextView
+import androidx.core.content.ContextCompat
+import androidx.core.graphics.ColorUtils
 import androidx.recyclerview.widget.RecyclerView
 import com.habittracker.app.R
-
-data class HabitListItem(
-    val id: Long,
-    val title: String,
-    val subtitle: String,
-    val meta: String,
-    val iconRes: Int,
-    val iconTintHex: String = "#1D4ED8",
-    val iconBgHex: String = "#DBEAFE"
-)
+import com.habittracker.app.data.model.Habit
 
 class HabitListAdapter(
-    private val onEditClick: (HabitListItem) -> Unit = {},
-    private val onDeleteClick: (HabitListItem) -> Unit = {},
-    private val onItemClick: (HabitListItem) -> Unit = {}
+    private val onEditClick: (Habit) -> Unit = {},
+    private val onDeleteClick: (Habit) -> Unit = {},
+    private val onItemClick: (Habit) -> Unit = {}
 ) : RecyclerView.Adapter<HabitListAdapter.HabitViewHolder>() {
 
-    private var allItems: List<HabitListItem> = emptyList()
-    private var visibleItems: MutableList<HabitListItem> = mutableListOf()
+    private var items: List<Habit> = emptyList()
 
     inner class HabitViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
         val iconBox: FrameLayout = itemView.findViewById(R.id.iconBox)
@@ -48,39 +40,65 @@ class HabitListAdapter(
     }
 
     override fun onBindViewHolder(holder: HabitViewHolder, position: Int) {
-        val item = visibleItems[position]
-        holder.tvHabitTitle.text = item.title
-        holder.tvHabitSubtitle.text = item.subtitle
-        holder.tvHabitMeta.text = item.meta
+        val habit = items[position]
+        holder.tvHabitTitle.text = habit.name
 
-        holder.ivHabitIcon.setImageResource(item.iconRes)
-        holder.ivHabitIcon.imageTintList = ColorStateList.valueOf(Color.parseColor(item.iconTintHex))
-        holder.iconBox.backgroundTintList = ColorStateList.valueOf(Color.parseColor(item.iconBgHex))
-
-        holder.itemView.setOnClickListener { onItemClick(item) }
-        holder.btnEditHabit.setOnClickListener { onEditClick(item) }
-        holder.btnDeleteHabit.setOnClickListener { onDeleteClick(item) }
-    }
-
-    override fun getItemCount(): Int = visibleItems.size
-
-    fun submitList(newItems: List<HabitListItem>, query: String = ""): Int {
-        allItems = newItems
-        return filter(query)
-    }
-
-    fun filter(query: String): Int {
-        val keyword = query.trim().lowercase()
-        visibleItems = if (keyword.isEmpty()) {
-            allItems.toMutableList()
+        if (habit.description.isBlank()) {
+            holder.tvHabitSubtitle.visibility = View.GONE
         } else {
-            allItems.filter {
-                it.title.lowercase().contains(keyword) ||
-                        it.subtitle.lowercase().contains(keyword) ||
-                        it.meta.lowercase().contains(keyword)
-            }.toMutableList()
+            holder.tvHabitSubtitle.visibility = View.VISIBLE
+            holder.tvHabitSubtitle.text = habit.description
         }
+        holder.tvHabitMeta.text = formatMeta(habit)
+
+        holder.ivHabitIcon.setImageResource(iconRes(habit.icon))
+        val color = try {
+            Color.parseColor(habit.color)
+        } catch (e: IllegalArgumentException) {
+            ContextCompat.getColor(holder.itemView.context, R.color.primary)
+        }
+        holder.ivHabitIcon.imageTintList = ColorStateList.valueOf(color)
+        holder.iconBox.backgroundTintList = ColorStateList.valueOf(ColorUtils.setAlphaComponent(color, 38))
+
+        holder.itemView.setOnClickListener { onItemClick(habit) }
+        holder.itemView.setOnLongClickListener {
+            onDeleteClick(habit)
+            true
+        }
+        holder.btnEditHabit.setOnClickListener { onEditClick(habit) }
+        holder.btnDeleteHabit.setOnClickListener { onDeleteClick(habit) }
+    }
+
+    override fun getItemCount(): Int = items.size
+
+    fun submitList(newItems: List<Habit>) {
+        items = newItems
         notifyDataSetChanged()
-        return visibleItems.size
+    }
+
+    private fun formatMeta(habit: Habit): String {
+        val days = habit.repeatDays.distinct().sorted()
+        val schedule = when {
+            days.size >= 7 || days.isEmpty() -> "Mỗi ngày"
+            days == listOf(1, 2, 3, 4, 5) -> "Thứ 2 – Thứ 6"
+            days == listOf(6, 7) -> "Cuối tuần"
+            else -> days.joinToString(", ") { if (it == 7) "CN" else "T${it + 1}" }
+        }
+        val remind = if (habit.reminderTime.isBlank()) "Không nhắc" else "Nhắc ${habit.reminderTime}"
+        return "$schedule · $remind"
+    }
+
+    private fun iconRes(name: String): Int = when (name) {
+        "book" -> R.drawable.ic_book
+        "globe" -> R.drawable.ic_globe
+        "dumbbell" -> R.drawable.ic_dumbbell
+        "moon" -> R.drawable.ic_moon
+        "water" -> R.drawable.ic_water
+        "pencil" -> R.drawable.ic_pencil
+        "music" -> R.drawable.ic_music
+        "heart" -> R.drawable.ic_heart
+        "sun" -> R.drawable.ic_sun
+        "code" -> R.drawable.ic_code
+        else -> R.drawable.ic_book
     }
 }

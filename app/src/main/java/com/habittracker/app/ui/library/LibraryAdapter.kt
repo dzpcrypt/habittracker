@@ -15,15 +15,22 @@ import com.habittracker.app.R
 import com.habittracker.app.data.model.LibraryItem
 
 class LibraryAdapter(
+    private val isPickerMode: Boolean = false,
     private val onAdd: (LibraryItem) -> Unit
 ) : RecyclerView.Adapter<LibraryAdapter.VH>() {
 
     private var list: List<LibraryItem> = emptyList()
+    private var addedNames: Set<String> = emptySet()
 
     fun submit(newList: List<LibraryItem>) {
         list = newList
         notifyDataSetChanged()
-        }
+    }
+
+    fun setAddedNames(names: Set<String>) {
+        addedNames = names
+        notifyDataSetChanged()
+    }
 
     class VH(v: View) : RecyclerView.ViewHolder(v) {
         val iconBox: FrameLayout = v.findViewById(R.id.iconBox)
@@ -55,7 +62,20 @@ class LibraryAdapter(
         h.imgIcon.setColorFilter(color)
         h.iconBox.backgroundTintList = ColorStateList.valueOf(ColorUtils.setAlphaComponent(color, 40))
 
-        h.btnAdd.setOnClickListener { onAdd(item) }
+        val alreadyAdded = !isPickerMode && addedNames.contains(LibraryViewModel.normalize(item.name.trim()))
+        if (alreadyAdded) {
+            h.btnAdd.text = "Đã thêm"
+            h.btnAdd.isEnabled = false
+            h.btnAdd.alpha = 0.5f
+        } else {
+            h.btnAdd.text = if (isPickerMode) "Chọn" else "Thêm"
+            h.btnAdd.isEnabled = true
+            h.btnAdd.alpha = 1f
+        }
+
+        h.btnAdd.setOnClickListener {
+            if (!alreadyAdded) onAdd(item)
+        }
     }
 
     private fun iconRes(name: String): Int = when (name) {
@@ -64,8 +84,11 @@ class LibraryAdapter(
         "dumbbell" -> R.drawable.ic_dumbbell
         "moon" -> R.drawable.ic_moon
         "water" -> R.drawable.ic_water
+        "pencil" -> R.drawable.ic_pencil
         "music" -> R.drawable.ic_music
         "heart" -> R.drawable.ic_heart
-        else -> R.drawable.ic_book      // "run" và icon lạ: dùng tạm ic_book
+        "sun" -> R.drawable.ic_sun
+        "code" -> R.drawable.ic_code
+        else -> R.drawable.ic_book
     }
 }

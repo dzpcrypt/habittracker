@@ -1,119 +1,166 @@
 package com.habittracker.app.ui.habit
 
+import android.content.Context
+import android.content.Intent
 import android.os.Bundle
-import android.text.Editable
-import android.text.TextWatcher
 import android.view.View
-import android.widget.EditText
+import android.widget.Button
 import android.widget.ImageButton
+import android.widget.ProgressBar
 import android.widget.TextView
-import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
+import androidx.appcompat.widget.SearchView
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.viewModels
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
+import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.google.android.material.snackbar.Snackbar
 import com.habittracker.app.R
+import com.habittracker.app.data.model.Habit
+import com.habittracker.app.ui.addhabit.AddHabitActivity
+import com.habittracker.app.ui.detail.HabitDetailActivity
+import com.habittracker.app.ui.library.LibraryActivity
+import com.habittracker.app.util.Extras
+import kotlinx.coroutines.launch
 
 class HabitListFragment : Fragment(R.layout.fragment_habit_list) {
 
+    private val vm: HabitListViewModel by viewModels()
     private lateinit var adapter: HabitListAdapter
-    private val habits = mutableListOf<HabitListItem>()
+    private var isGrid = false
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+        val btnToggleLayout = view.findViewById<ImageButton>(R.id.btnToggleLayout)
         val btnAddHabit = view.findViewById<ImageButton>(R.id.btnAddHabit)
-        val etSearchHabit = view.findViewById<EditText>(R.id.etSearchHabit)
+        val searchView = view.findViewById<SearchView>(R.id.searchView)
         val tvHabitCount = view.findViewById<TextView>(R.id.tvHabitCount)
         val rvHabits = view.findViewById<RecyclerView>(R.id.rvHabits)
+        val progress = view.findViewById<ProgressBar>(R.id.progress)
+        val layoutEmpty = view.findViewById<View>(R.id.layoutEmpty)
+        val tvEmptyTitle = view.findViewById<TextView>(R.id.tvEmptyTitle)
+        val tvEmptyDesc = view.findViewById<TextView>(R.id.tvEmptyDesc)
+        val btnEmptyAdd = view.findViewById<Button>(R.id.btnEmptyAdd)
+        val btnEmptyLibrary = view.findViewById<TextView>(R.id.btnEmptyLibrary)
+
+        val prefs = requireContext().getSharedPreferences("habit_list_prefs", Context.MODE_PRIVATE)
+        isGrid = prefs.getBoolean("is_grid", false)
 
         adapter = HabitListAdapter(
-            onEditClick = { item ->
-                Toast.makeText(requireContext(), "Sửa: ${item.title}", Toast.LENGTH_SHORT).show()
+            onEditClick = { habit ->
+                val intent = Intent(requireContext(), AddHabitActivity::class.java)
+                    .putExtra(Extras.HABIT_ID, habit.id)
+                startActivity(intent)
             },
-            onDeleteClick = { item ->
-                habits.removeAll { it.id == item.id }
-                refreshList(etSearchHabit.text.toString(), tvHabitCount)
+            onDeleteClick = { habit ->
+                confirmDelete(habit, view)
             },
-            onItemClick = { item ->
-                Toast.makeText(requireContext(), "Chi tiết: ${item.title}", Toast.LENGTH_SHORT).show()
+            onItemClick = { habit ->
+                val intent = Intent(requireContext(), HabitDetailActivity::class.java)
+                    .putExtra(Extras.HABIT_ID, habit.id)
+                startActivity(intent)
             }
         )
 
-        rvHabits.layoutManager = LinearLayoutManager(requireContext())
         rvHabits.adapter = adapter
+        applyLayoutManager(rvHabits, btnToggleLayout)
 
-        if (habits.isEmpty()) {
-            habits.addAll(sampleHabits())
-        }
-        refreshList(etSearchHabit.text.toString(), tvHabitCount)
-
-        btnAddHabit.setOnClickListener {
-            val nextId = (habits.maxOfOrNull { it.id } ?: 0L) + 1L
-            habits.add(
-                0,
-                HabitListItem(
-                    id = nextId,
-                    title = "Thói quen mới #$nextId",
-                    subtitle = "Mục tiêu thực hiện hằng ngày",
-                    meta = "Mỗi ngày · Không nhắc",
-                    iconRes = R.drawable.ic_check,
-                    iconTintHex = "#15803D",
-                    iconBgHex = "#DCFCE7"
-                )
-            )
-            refreshList(etSearchHabit.text.toString(), tvHabitCount)
+        btnToggleLayout.setOnClickListener {
+            isGrid = !isGrid
+            prefs.edit().putBoolean("is_grid", isGrid).apply()
+            applyLayoutManager(rvHabits, btnToggleLayout)
         }
 
-        etSearchHabit.addTextChangedListener(object : TextWatcher {
-            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
-            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
-                refreshList(s?.toString().orEmpty(), tvHabitCount)
+        val openAddHabit = View.OnClickListener {
+            startActivity(Intent(requireContext(), AddHabitActivity::class.java))
+        }
+        btnAddHabit.setOnClickListener(openAddHabit)
+        btnEmptyAdd.setOnClickListener(openAddHabit)
+        btnEmptyLibrary.setOnClickListener {
+            startActivity(Intent(requireContext(), LibraryActivity::class.java))
+        }
+
+        // Giữ từ khóa khi xoay màn hình (A10 SearchView)
+        searchView.setQuery(vm.query.value, false)
+        searchView.setOnQueryTextListener(object : SearchView.OnQueryTextListener {
+            override fun onQueryTextSubmit(query: String?) = false
+            override fun onQueryTextChange(newText: String?): Boolean {
+                vm.setQuery(newText ?: "")
+                return true
             }
-            override fun afterTextChanged(s: Editable?) {}
         })
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                launch {
+                    vm.habits.collect { list ->
+                        adapter.submitList(list)
+                        val q = vm.query.value.trim()
+                        tvHabitCount.text = if (q.isEmpty()) {
+                            "${list.size} thói quen"
+                        } else {
+                            "${list.size} thói quen khớp “$q”"
+                        }
+
+                        val showEmpty = list.isEmpty() && !vm.loading.value
+                        layoutEmpty.visibility = if (showEmpty) View.VISIBLE else View.GONE
+                        if (showEmpty) {
+                            if (vm.totalCount.value == 0) {
+                                tvEmptyTitle.text = "Chưa có thói quen nào"
+                                tvEmptyDesc.text = "Bắt đầu bằng một việc nhỏ, làm được mỗi ngày."
+                                btnEmptyAdd.visibility = View.VISIBLE
+                                btnEmptyLibrary.visibility = View.VISIBLE
+                            } else {
+                                tvEmptyTitle.text = "Không tìm thấy “$q”"
+                                tvEmptyDesc.text = "Thử từ khóa khác, hoặc tạo mới luôn."
+                                btnEmptyAdd.visibility = View.VISIBLE
+                                btnEmptyLibrary.visibility = View.GONE
+                            }
+                        }
+                    }
+                }
+                launch {
+                    vm.loading.collect { loading ->
+                        progress.visibility = if (loading) View.VISIBLE else View.GONE
+                    }
+                }
+                launch {
+                    vm.error.collect { msg ->
+                        if (msg.isNotEmpty()) {
+                            Snackbar.make(view, msg, Snackbar.LENGTH_LONG).show()
+                            vm.clearError()
+                        }
+                    }
+                }
+            }
+        }
     }
 
-    private fun refreshList(query: String, tvHabitCount: TextView) {
-        val count = adapter.submitList(habits.toList(), query)
-        tvHabitCount.text = "$count thói quen"
+    private fun applyLayoutManager(rv: RecyclerView, btnToggle: ImageButton) {
+        rv.layoutManager = if (isGrid) {
+            GridLayoutManager(requireContext(), 2)
+        } else {
+            LinearLayoutManager(requireContext())
+        }
+        btnToggle.setImageResource(if (isGrid) R.drawable.ic_list else R.drawable.ic_grid)
     }
 
-    private fun sampleHabits(): List<HabitListItem> = listOf(
-        HabitListItem(
-            id = 1L,
-            title = "Đọc sách 20 phút",
-            subtitle = "Đọc ít nhất 20 phút trước khi ngủ",
-            meta = "Mỗi ngày · Nhắc 20:00",
-            iconRes = R.drawable.ic_book,
-            iconTintHex = "#1D4ED8",
-            iconBgHex = "#DBEAFE"
-        ),
-        HabitListItem(
-            id = 2L,
-            title = "Học tiếng Anh 30 phút",
-            subtitle = "Từ vựng + nghe 1 bài podcast",
-            meta = "Mỗi ngày · Nhắc 07:00",
-            iconRes = R.drawable.ic_globe,
-            iconTintHex = "#0F766E",
-            iconBgHex = "#CCFBF1"
-        ),
-        HabitListItem(
-            id = 3L,
-            title = "Tập thể dục",
-            subtitle = "Chạy bộ hoặc tập 30 phút",
-            meta = "Mỗi ngày · Không nhắc",
-            iconRes = R.drawable.ic_dumbbell,
-            iconTintHex = "#C2410C",
-            iconBgHex = "#FFEDD5"
-        ),
-        HabitListItem(
-            id = 4L,
-            title = "Ngủ trước 23:00",
-            subtitle = "Tắt điện thoại lúc 22:30",
-            meta = "Mỗi ngày · Nhắc 22:30",
-            iconRes = R.drawable.ic_moon,
-            iconTintHex = "#6D28D9",
-            iconBgHex = "#EDE9FE"
-        )
-    )
+    private fun confirmDelete(habit: Habit, rootView: View) {
+        AlertDialog.Builder(requireContext())
+            .setTitle("Xóa thói quen?")
+            .setMessage("“${habit.name}” và toàn bộ lịch sử hoàn thành của nó sẽ bị xóa. Không thể hoàn tác.")
+            .setNegativeButton("Hủy", null)
+            .setPositiveButton("Xóa") { _, _ ->
+                vm.deleteHabit(habit.id) { err ->
+                    val msg = if (err == null) "Đã xóa “${habit.name}”" else "Không xóa được: $err"
+                    Snackbar.make(rootView, msg, Snackbar.LENGTH_LONG).show()
+                }
+            }
+            .show()
+    }
 }

@@ -13,6 +13,9 @@ import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import com.google.firebase.auth.FirebaseAuth
+import com.habittracker.app.ui.badges.BadgesActivity
+import com.habittracker.app.ui.library.LibraryActivity
+import com.habittracker.app.ui.rewards.RewardsActivity
 import com.habittracker.app.R
 import com.habittracker.app.ui.auth.AuthViewModel
 import com.habittracker.app.ui.auth.LoginActivity
@@ -103,19 +106,18 @@ class ProfileFragment : Fragment(R.layout.fragment_profile) {
 
         // Bấm ô Huy hiệu -> mở BadgesActivity của TV3
         cardBadges.setOnClickListener {
-            // TODO (TV3): startActivity(Intent(requireContext(), BadgesActivity::class.java))
-            Toast.makeText(requireContext(), "Mở Huy hiệu (BadgesActivity)", Toast.LENGTH_SHORT).show()
+            startActivity(Intent(requireContext(), BadgesActivity::class.java))
         }
 
         // Các mục trong danh sách
         rowAchievements.setOnClickListener {
-            Toast.makeText(requireContext(), "Thành tích", Toast.LENGTH_SHORT).show()
+            startActivity(Intent(requireContext(), BadgesActivity::class.java))
         }
         rowJournal.setOnClickListener {
             Toast.makeText(requireContext(), "Nhật ký", Toast.LENGTH_SHORT).show()
         }
         rowTemplates.setOnClickListener {
-            Toast.makeText(requireContext(), "Thư viện thói quen mẫu", Toast.LENGTH_SHORT).show()
+            startActivity(Intent(requireContext(), LibraryActivity::class.java))
         }
         rowTheme.setOnClickListener {
             Toast.makeText(requireContext(), "Giao diện & chủ đề", Toast.LENGTH_SHORT).show()
@@ -240,8 +242,7 @@ class ProfileFragment : Fragment(R.layout.fragment_profile) {
     }
 
     private fun openRewards() {
-        // TODO (TV3): startActivity(Intent(requireContext(), RewardsActivity::class.java))
-        Toast.makeText(requireContext(), "Mở RewardsActivity (màn 23 của TV3)", Toast.LENGTH_SHORT).show()
+        startActivity(Intent(requireContext(), RewardsActivity::class.java))
     }
 
     private fun makeInitials(name: String): String {
