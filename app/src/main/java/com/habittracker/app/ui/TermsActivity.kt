@@ -39,7 +39,11 @@ class TermsActivity : AppCompatActivity() {
         btnTerms.setOnClickListener { showTerms() }
         btnPrivacy.setOnClickListener { showPrivacy() }
 
-        showTerms()
+        if (intent.getStringExtra("tab") == "privacy") {
+            showPrivacy()
+        } else {
+            showTerms()
+        }
     }
 
     private fun showTerms() {
