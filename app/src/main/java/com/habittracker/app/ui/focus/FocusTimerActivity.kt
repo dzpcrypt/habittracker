@@ -1,11 +1,16 @@
 package com.habittracker.app.ui.focus
 
 import android.os.Bundle
+import android.text.InputType
 import android.view.View
+import android.widget.EditText
+import android.widget.FrameLayout
 import android.widget.ImageButton
 import android.widget.ProgressBar
 import android.widget.TextView
+import android.widget.Toast
 import androidx.activity.viewModels
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -36,6 +41,8 @@ class FocusTimerActivity : AppCompatActivity() {
         tvDoneMsg = findViewById(R.id.tvDoneMsg)
 
         findViewById<ImageButton>(R.id.btnBack).setOnClickListener { finish() }
+
+        tvClock.setOnClickListener { showCustomDurationDialog() }
 
         btnToggle.setOnClickListener {
             if (vm.running) vm.pause() else vm.start()
@@ -73,6 +80,48 @@ class FocusTimerActivity : AppCompatActivity() {
                 }
             }
         }
+    }
+
+    private fun showCustomDurationDialog() {
+        if (vm.running) {
+            Toast.makeText(this, "Hãy tạm dừng trước khi đổi thời gian", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        val currentMinutes = ((vm.secondsLeft() + 59) / 60).coerceIn(1, 180)
+        val density = resources.displayMetrics.density
+        val padHorizontal = (20 * density).toInt()
+        val padTop = (8 * density).toInt()
+
+        val input = EditText(this).apply {
+            inputType = InputType.TYPE_CLASS_NUMBER
+            hint = currentMinutes.toString()
+            setText(currentMinutes.toString())
+            setSelection(text?.length ?: 0)
+        }
+
+        val container = FrameLayout(this).apply {
+            setPadding(padHorizontal, padTop, padHorizontal, 0)
+            addView(input)
+        }
+
+        AlertDialog.Builder(this)
+            .setTitle("Đặt thời gian (phút)")
+            .setMessage("Nhập 1–180 phút (chạm đồng hồ khi đang dừng để đổi)")
+            .setView(container)
+            .setPositiveButton("Đồng ý") { _, _ ->
+                val minutes = input.text?.toString()?.trim()?.toIntOrNull()
+                if (minutes == null || minutes !in 1..180) {
+                    Toast.makeText(this, "Nhập số phút từ 1 đến 180", Toast.LENGTH_SHORT).show()
+                    return@setPositiveButton
+                }
+                vm.reset(minutes)
+                cardDone.visibility = View.GONE
+                showTime(vm.secondsLeft())
+                updateToggleIcon()
+            }
+            .setNegativeButton("Hủy", null)
+            .show()
     }
 
     private fun showTime(sec: Int) {
