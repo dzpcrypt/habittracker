@@ -1,659 +1,1633 @@
 package com.habittracker.app.ui.challenges
 
-import android.app.Dialog
+
+
+import android.app.AlertDialog
+
+import android.content.ClipData
+
+import android.content.ClipboardManager
+
+import android.content.Context
+
 import android.content.Intent
+
 import android.graphics.Color
-import android.graphics.Typeface
-import android.graphics.drawable.ColorDrawable
-import android.graphics.drawable.GradientDrawable
+
 import android.os.Bundle
-import android.text.Editable
+
+import android.text.InputFilter
+
 import android.text.InputType
-import android.text.TextWatcher
+
 import android.view.Gravity
+
 import android.view.LayoutInflater
+
 import android.view.View
+
 import android.view.ViewGroup
-import android.view.Window
+
 import android.widget.Button
+
 import android.widget.EditText
+
+import android.widget.ImageView
+
 import android.widget.LinearLayout
+
 import android.widget.ProgressBar
+
 import android.widget.TextView
-import androidx.core.graphics.toColorInt
+
+import android.widget.Toast
+
+import androidx.core.content.edit
+
 import androidx.fragment.app.Fragment
+
+import com.google.firebase.auth.FirebaseAuth
+
+import com.google.firebase.database.DataSnapshot
+
+import com.google.firebase.database.DatabaseError
+
+import com.google.firebase.database.DatabaseException
+
+import com.google.firebase.database.FirebaseDatabase
+
+import com.google.firebase.database.ValueEventListener
+
+import com.habittracker.app.BuildConfig
+
 import com.habittracker.app.R
-import com.habittracker.app.util.NotificationHelper
+
+import com.habittracker.app.util.LevelRules
+
+import java.text.SimpleDateFormat
+
+import java.util.Date
+
+import java.util.Locale
+
+import kotlin.random.Random
+
+
+
 class ChallengesFragment : Fragment() {
 
-    private data class LeaderRow(
-        val name: String,
-        val initials: String,
-        val days: Int,
-        val avatarBg: String,
-        val avatarBorder: String,
-        val nameColor: String,
-        val level: Int,
-        val checkedToday: Boolean,
-        val isMe: Boolean = false
-    )
+
+
+    private val database by lazy { FirebaseDatabase.getInstance(BuildConfig.DB_URL) }
+
+    private val auth by lazy { FirebaseAuth.getInstance() }
+
+    private val prefs by lazy {
+
+        requireContext().getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+
+    }
+
+
+
+    private lateinit var btnTabMine: Button
+
+    private lateinit var btnTabTemplates: Button
+
+    private lateinit var sectionMine: View
+
+    private lateinit var sectionTemplates: View
+
+    private lateinit var tvTeamMeta: TextView
+
+    private lateinit var tvChallengeTitle: TextView
+
+    private lateinit var tvDayProgress: TextView
+
+    private lateinit var tvDaysLeft: TextView
+
+    private lateinit var progressChallenge: ProgressBar
+
+    private lateinit var btnCheckIn: Button
+
+    private lateinit var containerLeaderboard: LinearLayout
+
+    private lateinit var tvInviteCode: TextView
+
+    private lateinit var btnShareCode: Button
+
+    private lateinit var btnOpenJoin: Button
+
+    private lateinit var btnOpenCreate: Button
+
+    private lateinit var containerTemplates: LinearLayout
+
+    private lateinit var tvStatusBanner: TextView
+
+
+
+    private lateinit var activeChallengeCard: View
+
+    private lateinit var leaderboardCard: View
+
+    private lateinit var inviteCard: View
+
+    private lateinit var emptyChallengeBox: LinearLayout
+
+
+
+    private var membersRef = database.reference
+
+    private var membersListener: ValueEventListener? = null
+
+    private var currentTotalDays: Int = 30
+
+    private var currentCode: String? = null
+
+
 
     private data class ChallengeTemplate(
+
         val title: String,
-        val days: Int,
-        val goal: String,
-        val icon: String,
-        val iconBg: String,
-        val iconTint: String
+
+        val totalDays: Int,
+
+        val description: String
+
     )
 
-    private var selectedTab = 0
-    private var checkedInToday = false
-    private var totalDays = 30
-    private var currentDay = 12
-    private var challengeTitle = "30 ngày đọc sách mỗi tối"
-    private var teamMeta = "Team Mọt Sách · 5 thành viên"
-    private var inviteCode = "HT-7K2Q"
-    private var statusMessage = ""
+
+
+    private data class MemberRankItem(
+
+        val uid: String,
+
+        val name: String,
+
+        val level: Int,
+
+        val frame: Int,
+
+        val nameColor: Int,
+
+        val dayCount: Int
+
+    )
+
+
 
     private val templates = listOf(
-        ChallengeTemplate("21 ngày dậy sớm", 21, "Dậy trước 6 giờ", "☀", "#FFF1E6", "#EA580C"),
-        ChallengeTemplate("7 ngày uống đủ nước", 7, "2 lít mỗi ngày", "💧", "#E6F6EC", "#16A34A"),
-        ChallengeTemplate("Mùa thi không trì hoãn", 14, "Học 2 tiếng mỗi ngày", "💬", "#F1ECFC", "#7C3AED"),
-        ChallengeTemplate("Detox mạng xã hội", 10, "Dưới 1 tiếng mỗi ngày", "♡", "#E6F5F2", "#0D9488")
+
+        ChallengeTemplate("30 Ngày Dậy Sớm", 30, "Thức dậy đúng giờ và điểm danh mỗi sáng"),
+
+        ChallengeTemplate("21 Ngày Đọc Sách", 21, "Đọc ít nhất 15 trang sách mỗi ngày"),
+
+        ChallengeTemplate("14 Ngày Uống Đủ Nước", 14, "Uống đủ 2 lít nước mỗi ngày liên tục"),
+
+        ChallengeTemplate("7 Ngày Không Trì Hoãn", 7, "Hoàn thành thói quen chính trước 20h mỗi ngày")
+
     )
 
-    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
 
-    private fun roundBg(
-        fillHex: String,
-        radiusDp: Float,
-        strokeHex: String? = null,
-        strokeWidthDp: Int = 1
-    ): GradientDrawable = GradientDrawable().apply {
-        shape = GradientDrawable.RECTANGLE
-        cornerRadius = dp(radiusDp.toInt()).toFloat()
-        setColor(fillHex.toColorInt())
-        if (strokeHex != null) {
-            setStroke(dp(strokeWidthDp), strokeHex.toColorInt())
-        }
-    }
-
-    private fun circleBg(
-        fillHex: String,
-        strokeHex: String,
-        strokeWidthDp: Int = 2
-    ): GradientDrawable = GradientDrawable().apply {
-        shape = GradientDrawable.OVAL
-        setColor(fillHex.toColorInt())
-        setStroke(dp(strokeWidthDp), strokeHex.toColorInt())
-    }
 
     override fun onCreateView(
+
         inflater: LayoutInflater,
+
         container: ViewGroup?,
+
         savedInstanceState: Bundle?
-    ): View = inflater.inflate(R.layout.fragment_challenges, container, false)
+
+    ): View {
+
+        return inflater.inflate(R.layout.fragment_challenges, container, false)
+
+    }
+
+
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+
         super.onViewCreated(view, savedInstanceState)
 
-        val btnTabMine = view.findViewById<Button>(R.id.btnTabMine)
-        val btnTabTemplates = view.findViewById<Button>(R.id.btnTabTemplates)
-        val sectionMine = view.findViewById<View>(R.id.sectionMine)
-        val sectionTemplates = view.findViewById<View>(R.id.sectionTemplates)
-        val btnCheckIn = view.findViewById<Button>(R.id.btnCheckIn)
-        val btnShareCode = view.findViewById<Button>(R.id.btnShareCode)
-        val btnOpenJoin = view.findViewById<Button>(R.id.btnOpenJoin)
-        val btnOpenCreate = view.findViewById<Button>(R.id.btnOpenCreate)
+        bindViews(view)
 
-        val tabBar = btnTabMine.parent as View
-        val heroCard = btnCheckIn.parent as View
-        val leaderboardCard = view.findViewById<View>(R.id.containerLeaderboard).parent as View
-        val inviteCard = btnShareCode.parent as View
+        setupEmptyStateBox()
 
-        tabBar.background = roundBg("#E6EBE1", 26f)
-        heroCard.background = roundBg("#13211A", 24f)
-        leaderboardCard.background = roundBg("#FFFFFF", 22f, "#DCE3DC", 1)
-        inviteCard.background = roundBg("#DCF5E3", 20f)
-        btnShareCode.background = roundBg("#15803D", 14f)
-        btnOpenJoin.background = roundBg("#FFFFFF", 14f, "#DCE3DC", 1)
-        btnOpenCreate.background = roundBg("#FFFFFF", 14f, "#DCE3DC", 1)
-        view.findViewById<TextView>(R.id.tvStatusBanner).background = roundBg("#13211A", 14f)
+        populateTemplates()
 
-        btnTabMine.setTypeface(btnTabMine.typeface, Typeface.BOLD)
-        btnTabTemplates.setTypeface(btnTabTemplates.typeface, Typeface.BOLD)
-        view.findViewById<TextView>(R.id.tvChallengeTitle).setTypeface(null, Typeface.BOLD)
-        btnCheckIn.setTypeface(btnCheckIn.typeface, Typeface.BOLD)
-        view.findViewById<TextView>(R.id.tvInviteCode).setTypeface(null, Typeface.BOLD)
-        btnShareCode.setTypeface(btnShareCode.typeface, Typeface.BOLD)
-        btnOpenJoin.setTypeface(btnOpenJoin.typeface, Typeface.BOLD)
-        btnOpenCreate.setTypeface(btnOpenCreate.typeface, Typeface.BOLD)
+        bindActions()
 
-        fun render() {
-            val isMine = selectedTab == 0
-            sectionMine.visibility = if (isMine) View.VISIBLE else View.GONE
-            sectionTemplates.visibility = if (isMine) View.GONE else View.VISIBLE
+        selectMineTab()
 
-            btnTabMine.background = if (isMine) roundBg("#FFFFFF", 22f) else roundBg("#00000000", 22f)
-            btnTabMine.setTextColor((if (isMine) "#13211A" else "#56635B").toColorInt())
+        renderCurrentChallengeState()
 
-            btnTabTemplates.background = if (!isMine) roundBg("#FFFFFF", 22f) else roundBg("#00000000", 22f)
-            btnTabTemplates.setTextColor((if (!isMine) "#13211A" else "#56635B").toColorInt())
+    }
 
-            view.findViewById<TextView>(R.id.tvTeamMeta).text = "🏆 $teamMeta"
-            view.findViewById<TextView>(R.id.tvChallengeTitle).text = challengeTitle
-            view.findViewById<TextView>(R.id.tvDayProgress).text = "Ngày $currentDay/$totalDays"
-            view.findViewById<TextView>(R.id.tvDaysLeft).text =
-                "Còn ${(totalDays - currentDay).coerceAtLeast(0)} ngày"
 
-            val progressBar = view.findViewById<ProgressBar>(R.id.progressChallenge)
-            progressBar.max = totalDays
-            progressBar.progress = currentDay
 
-            btnCheckIn.text = if (checkedInToday) "✓ Đã điểm danh hôm nay" else "✓ Điểm danh hôm nay"
-            btnCheckIn.background = if (checkedInToday) {
-                roundBg("#2E4236", 16f)
-            } else {
-                roundBg("#FFCF3F", 16f)
-            }
-            btnCheckIn.setTextColor((if (checkedInToday) "#C3D0C7" else "#13211A").toColorInt())
-            btnCheckIn.setTypeface(btnCheckIn.typeface, Typeface.BOLD)
+    override fun onDestroyView() {
 
-            view.findViewById<TextView>(R.id.tvInviteCode).text = inviteCode
-            btnShareCode.text = "Gửi mã"
+        detachMembersListener()
 
-            renderLeaderboard(view.findViewById(R.id.containerLeaderboard))
-            renderTemplates(view.findViewById(R.id.containerTemplates)) { tpl ->
-                openCreateDialog(tpl.title, tpl.days.toString()) {
-                    render()
-                }
-            }
+        super.onDestroyView()
 
-            val tvBanner = view.findViewById<TextView>(R.id.tvStatusBanner)
-            if (statusMessage.isNotBlank()) {
-                tvBanner.visibility = View.VISIBLE
-                tvBanner.text = statusMessage
-            } else {
-                tvBanner.visibility = View.GONE
-            }
+    }
+
+
+
+    private fun bindViews(root: View) {
+
+        btnTabMine = root.findViewById(R.id.btnTabMine)
+
+        btnTabTemplates = root.findViewById(R.id.btnTabTemplates)
+
+        sectionMine = root.findViewById(R.id.sectionMine)
+
+        sectionTemplates = root.findViewById(R.id.sectionTemplates)
+
+        tvTeamMeta = root.findViewById(R.id.tvTeamMeta)
+
+        tvChallengeTitle = root.findViewById(R.id.tvChallengeTitle)
+
+        tvDayProgress = root.findViewById(R.id.tvDayProgress)
+
+        tvDaysLeft = root.findViewById(R.id.tvDaysLeft)
+
+        progressChallenge = root.findViewById(R.id.progressChallenge)
+
+        btnCheckIn = root.findViewById(R.id.btnCheckIn)
+
+        containerLeaderboard = root.findViewById(R.id.containerLeaderboard)
+
+        tvInviteCode = root.findViewById(R.id.tvInviteCode)
+
+        btnShareCode = root.findViewById(R.id.btnShareCode)
+
+        btnOpenJoin = root.findViewById(R.id.btnOpenJoin)
+
+        btnOpenCreate = root.findViewById(R.id.btnOpenCreate)
+
+        containerTemplates = root.findViewById(R.id.containerTemplates)
+
+        tvStatusBanner = root.findViewById(R.id.tvStatusBanner)
+
+
+
+        val mineGroup = sectionMine as? ViewGroup
+
+        activeChallengeCard = mineGroup?.getChildAt(0) ?: sectionMine
+
+        leaderboardCard = mineGroup?.getChildAt(1) ?: containerLeaderboard
+
+        inviteCard = mineGroup?.getChildAt(2) ?: tvInviteCode
+
+    }
+
+
+
+    private fun setupEmptyStateBox() {
+
+        val ctx = requireContext()
+
+        emptyChallengeBox = LinearLayout(ctx).apply {
+
+            orientation = LinearLayout.VERTICAL
+
+            setBackgroundColor(Color.WHITE)
+
+            setPadding(dp(18), dp(20), dp(18), dp(20))
+
+            visibility = View.GONE
+
         }
 
+
+
+        val tvEmptyMessage = TextView(ctx).apply {
+
+            text = "Bạn chưa tham gia thử thách nào. Hãy tạo thử thách mới, chọn mẫu hoặc nhập mã mời để bắt đầu."
+
+            setTextColor(Color.parseColor("#13211A"))
+
+            textSize = 15f
+
+        }
+
+
+
+        val actionRow = LinearLayout(ctx).apply {
+
+            orientation = LinearLayout.HORIZONTAL
+
+            val lp = LinearLayout.LayoutParams(
+
+                LinearLayout.LayoutParams.MATCH_PARENT,
+
+                LinearLayout.LayoutParams.WRAP_CONTENT
+
+            )
+
+            lp.topMargin = dp(14)
+
+            layoutParams = lp
+
+        }
+
+
+
+        val btnEmptyCreate = Button(ctx).apply {
+
+            text = "Tạo thử thách"
+
+            isAllCaps = false
+
+            setBackgroundColor(Color.parseColor("#FFCF3F"))
+
+            setTextColor(Color.parseColor("#13211A"))
+
+            val lp = LinearLayout.LayoutParams(0, dp(46), 1f)
+
+            lp.marginEnd = dp(6)
+
+            layoutParams = lp
+
+            setOnClickListener { showCreateChallengeDialog() }
+
+        }
+
+
+
+        val btnEmptyJoin = Button(ctx).apply {
+
+            text = "Nhập mã"
+
+            isAllCaps = false
+
+            setBackgroundColor(Color.parseColor("#E6EBE1"))
+
+            setTextColor(Color.parseColor("#13211A"))
+
+            val lp = LinearLayout.LayoutParams(0, dp(46), 1f)
+
+            lp.marginStart = dp(6)
+
+            layoutParams = lp
+
+            setOnClickListener { showJoinChallengeDialog() }
+
+        }
+
+
+
+        actionRow.addView(btnEmptyCreate)
+
+        actionRow.addView(btnEmptyJoin)
+
+        emptyChallengeBox.addView(tvEmptyMessage)
+
+        emptyChallengeBox.addView(actionRow)
+
+
+
+        (sectionMine as? ViewGroup)?.addView(emptyChallengeBox, 0)
+
+    }
+
+
+
+    private fun bindActions() {
+
         btnTabMine.setOnClickListener {
-            selectedTab = 0
-            statusMessage = ""
-            render()
+
+            selectMineTab()
+
+            renderCurrentChallengeState()
+
         }
 
         btnTabTemplates.setOnClickListener {
-            selectedTab = 1
-            statusMessage = ""
-            render()
+
+            selectTemplatesTab()
+
         }
 
         btnCheckIn.setOnClickListener {
-            if (checkedInToday) {
-                statusMessage = "Hôm nay bạn đã điểm danh rồi."
-            } else {
-                checkedInToday = true
-                currentDay = (currentDay + 1).coerceAtMost(totalDays)
-                statusMessage = "Đã điểm danh. Bạn đang bằng điểm Hoàng Nam!"
-                NotificationHelper.show(
-                    c = requireContext(),
-                    id = 2001,
-                    title = "Đã điểm danh thử thách",
-                    text = "$challengeTitle — Ngày $currentDay/$totalDays."
-                )
-            }
-            render()
+
+            checkInToday()
+
         }
 
         btnShareCode.setOnClickListener {
-            statusMessage = "Mở bảng chia sẻ mã $inviteCode: Zalo, Messenger…"
-            render()
-            val shareIntent = Intent(Intent.ACTION_SEND).apply {
-                type = "text/plain"
-                putExtra(
-                    Intent.EXTRA_TEXT,
-                    "Tham gia thử thách \"$challengeTitle\" với mã mời: $inviteCode"
-                )
-            }
-            startActivity(Intent.createChooser(shareIntent, "Gửi mã mời"))
-        }
 
-        btnOpenJoin.setOnClickListener {
-            openJoinDialog {
-                render()
+            val code = currentCode ?: getSavedCode()
+
+            if (code.isNullOrBlank()) {
+
+                showSafeToast("Chưa có mã thử thách để chia sẻ")
+
+                return@setOnClickListener
+
             }
+
+            copyAndShareCode(code)
+
         }
 
         btnOpenCreate.setOnClickListener {
-            openCreateDialog("", "") {
-                render()
-            }
+
+            showCreateChallengeDialog()
+
         }
 
-        render()
-    }
+        btnOpenJoin.setOnClickListener {
 
-    private fun renderLeaderboard(container: LinearLayout) {
-        container.removeAllViews()
-        val myDays = if (checkedInToday) 12 else 11
-        val rows = listOf(
-            LeaderRow("Hoàng Nam", "HN", 12, "#15803D", "#F97316", "#EA580C", 9, true),
-            LeaderRow("Bạn", "MA", myDays, "#13211A", "#86EFAC", "#15803D", 7, checkedInToday, isMe = true),
-            LeaderRow("Phương Thảo", "PT", 10, "#B4236E", "#3B82F6", "#2563EB", 13, true),
-            LeaderRow("Minh Quân", "MQ", 8, "#0E7C6B", "#B45309", "#9A3412", 4, false),
-            LeaderRow("Khánh Linh", "KL", 6, "#6D3FC8", "#C4B5FD", "#6D28D9", 2, false)
-        ).sortedByDescending { it.days }
+            showJoinChallengeDialog()
 
-        rows.forEachIndexed { index, item ->
-            val rowLayout = LinearLayout(requireContext()).apply {
-                orientation = LinearLayout.HORIZONTAL
-                gravity = Gravity.CENTER_VERTICAL
-                setPadding(dp(8), dp(10), dp(8), dp(10))
-                background = if (item.isMe) roundBg("#EAF7EE", 12f) else null
-            }
-
-            val tvRank = TextView(requireContext()).apply {
-                layoutParams = LinearLayout.LayoutParams(dp(24), ViewGroup.LayoutParams.WRAP_CONTENT)
-                text = "${index + 1}"
-                setTextColor("#56635B".toColorInt())
-                setTypeface(null, Typeface.BOLD)
-                textSize = 14f
-            }
-
-            val tvAvatar = TextView(requireContext()).apply {
-                layoutParams = LinearLayout.LayoutParams(dp(40), dp(40)).apply {
-                    marginEnd = dp(10)
-                }
-                gravity = Gravity.CENTER
-                text = item.initials
-                setTextColor(Color.WHITE)
-                setTypeface(null, Typeface.BOLD)
-                textSize = 13f
-                background = circleBg(item.avatarBg, item.avatarBorder, 2)
-            }
-
-            val infoCol = LinearLayout(requireContext()).apply {
-                layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
-                orientation = LinearLayout.VERTICAL
-            }
-
-            val tvName = TextView(requireContext()).apply {
-                text = item.name
-                setTextColor(item.nameColor.toColorInt())
-                setTypeface(null, Typeface.BOLD)
-                textSize = 15f
-            }
-
-            val tvSub = TextView(requireContext()).apply {
-                text = "Cấp ${item.level} · ${if (item.checkedToday) "đã điểm danh" else "chưa điểm danh"}"
-                setTextColor("#56635B".toColorInt())
-                textSize = 12f
-            }
-
-            infoCol.addView(tvName)
-            infoCol.addView(tvSub)
-
-            val tvDays = TextView(requireContext()).apply {
-                text = "${item.days} ngày"
-                setTextColor("#13211A".toColorInt())
-                setTypeface(null, Typeface.BOLD)
-                textSize = 15f
-            }
-
-            rowLayout.addView(tvRank)
-            rowLayout.addView(tvAvatar)
-            rowLayout.addView(infoCol)
-            rowLayout.addView(tvDays)
-            container.addView(rowLayout)
-
-            if (index < rows.lastIndex) {
-                val divider = View(requireContext()).apply {
-                    layoutParams = LinearLayout.LayoutParams(
-                        ViewGroup.LayoutParams.MATCH_PARENT,
-                        dp(1)
-                    ).apply {
-                        topMargin = dp(2)
-                        bottomMargin = dp(2)
-                    }
-                    setBackgroundColor("#EEF2EE".toColorInt())
-                }
-                container.addView(divider)
-            }
         }
+
     }
 
-    private fun renderTemplates(container: LinearLayout, onPick: (ChallengeTemplate) -> Unit) {
-        container.removeAllViews()
-        templates.forEach { tpl ->
-            val card = LinearLayout(requireContext()).apply {
-                orientation = LinearLayout.HORIZONTAL
-                gravity = Gravity.CENTER_VERTICAL
-                background = roundBg("#FFFFFF", 20f, "#1E2923", 1)
-                setPadding(dp(14), dp(14), dp(14), dp(14))
-                layoutParams = LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT,
-                    ViewGroup.LayoutParams.WRAP_CONTENT
-                ).apply {
-                    bottomMargin = dp(12)
-                }
-            }
 
-            val tvIcon = TextView(requireContext()).apply {
-                layoutParams = LinearLayout.LayoutParams(dp(44), dp(44)).apply {
-                    marginEnd = dp(12)
-                }
-                gravity = Gravity.CENTER
-                text = tpl.icon
-                setTextColor(tpl.iconTint.toColorInt())
-                setTypeface(null, Typeface.BOLD)
-                textSize = 19f
-                background = roundBg(tpl.iconBg, 14f)
-            }
 
-            val textCol = LinearLayout(requireContext()).apply {
-                layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
-                    marginEnd = dp(10)
-                }
+    private fun selectMineTab() {
+
+        sectionMine.visibility = View.VISIBLE
+
+        sectionTemplates.visibility = View.GONE
+
+        btnTabMine.setBackgroundColor(Color.WHITE)
+
+        btnTabMine.setTextColor(Color.parseColor("#13211A"))
+
+        btnTabTemplates.setBackgroundColor(Color.TRANSPARENT)
+
+        btnTabTemplates.setTextColor(Color.parseColor("#56635B"))
+
+    }
+
+
+
+    private fun selectTemplatesTab() {
+
+        sectionMine.visibility = View.GONE
+
+        sectionTemplates.visibility = View.VISIBLE
+
+        btnTabTemplates.setBackgroundColor(Color.WHITE)
+
+        btnTabTemplates.setTextColor(Color.parseColor("#13211A"))
+
+        btnTabMine.setBackgroundColor(Color.TRANSPARENT)
+
+        btnTabMine.setTextColor(Color.parseColor("#56635B"))
+
+    }
+
+
+
+    private fun populateTemplates() {
+
+        val ctx = requireContext()
+
+        containerTemplates.removeAllViews()
+
+
+
+        for (item in templates) {
+
+            val card = LinearLayout(ctx).apply {
+
                 orientation = LinearLayout.VERTICAL
+
+                setBackgroundColor(Color.WHITE)
+
+                setPadding(dp(16), dp(14), dp(16), dp(14))
+
+                val lp = LinearLayout.LayoutParams(
+
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+
+                )
+
+                lp.bottomMargin = dp(10)
+
+                layoutParams = lp
+
             }
 
-            val tvName = TextView(requireContext()).apply {
-                text = tpl.title
-                setTextColor("#13211A".toColorInt())
-                setTypeface(null, Typeface.BOLD)
-                textSize = 15f
+
+
+            val tvTitle = TextView(ctx).apply {
+
+                text = "${item.title} (${item.totalDays} ngày)"
+
+                setTextColor(Color.parseColor("#13211A"))
+
+                textSize = 16f
+
             }
 
-            val tvMeta = TextView(requireContext()).apply {
-                text = "${tpl.goal} · ${tpl.days} ngày"
-                setTextColor("#1F2A24".toColorInt())
-                setTypeface(null, Typeface.BOLD)
+
+
+            val tvDesc = TextView(ctx).apply {
+
+                text = item.description
+
+                setTextColor(Color.parseColor("#56635B"))
+
                 textSize = 13f
+
+                val lp = LinearLayout.LayoutParams(
+
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+
+                )
+
+                lp.topMargin = dp(4)
+
+                layoutParams = lp
+
             }
 
-            textCol.addView(tvName)
-            textCol.addView(tvMeta)
 
-            val btnUse = Button(requireContext()).apply {
-                text = "Tạo"
+
+            val btnUse = Button(ctx).apply {
+
+                text = "Dùng mẫu này"
+
                 isAllCaps = false
-                background = roundBg("#FFFFFF", 18f, "#22A05B", 2)
-                setTextColor("#15803D".toColorInt())
-                setTypeface(typeface, Typeface.BOLD)
-                textSize = 14f
-                minWidth = dp(64)
-                minimumWidth = dp(64)
-                setPadding(dp(14), dp(6), dp(14), dp(6))
-                setOnClickListener { onPick(tpl) }
+
+                setBackgroundColor(Color.parseColor("#FFCF3F"))
+
+                setTextColor(Color.parseColor("#13211A"))
+
+                val lp = LinearLayout.LayoutParams(
+
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+
+                    dp(40)
+
+                )
+
+                lp.topMargin = dp(10)
+
+                layoutParams = lp
+
+                setOnClickListener {
+
+                    selectMineTab()
+
+                    createChallenge(item.title, item.totalDays)
+
+                }
+
             }
 
-            card.addView(tvIcon)
-            card.addView(textCol)
+
+
+            card.addView(tvTitle)
+
+            card.addView(tvDesc)
+
             card.addView(btnUse)
-            container.addView(card)
+
+            containerTemplates.addView(card)
+
         }
+
     }
 
-    private fun openJoinDialog(onDone: () -> Unit) {
-        val dialog = Dialog(requireContext()).apply {
-            requestWindowFeature(Window.FEATURE_NO_TITLE)
-            window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
-        }
 
-        val card = LinearLayout(requireContext()).apply {
+
+    private fun showCreateChallengeDialog() {
+
+        val ctx = requireContext()
+
+        val container = LinearLayout(ctx).apply {
+
             orientation = LinearLayout.VERTICAL
-            background = roundBg("#FFFFFF", 24f)
-            setPadding(dp(20), dp(20), dp(20), dp(18))
+
+            setPadding(dp(20), dp(12), dp(20), dp(4))
+
         }
 
-        val tvTitle = TextView(requireContext()).apply {
-            text = "Tham gia bằng mã mời"
-            setTextColor("#13211A".toColorInt())
-            setTypeface(null, Typeface.BOLD)
-            textSize = 18f
+
+
+        val etTitle = EditText(ctx).apply {
+
+            hint = "Tên thử thách (VD: 30 ngày chạy bộ)"
+
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
+
         }
 
-        val input = EditText(requireContext()).apply {
-            hint = "VD: HT-7K2Q"
-            setTextColor("#13211A".toColorInt())
-            setHintTextColor("#8A968F".toColorInt())
-            textSize = 16f
-            letterSpacing = 0.08f
-            maxLines = 1
+
+
+        val etDays = EditText(ctx).apply {
+
+            hint = "Số ngày (mặc định 30)"
+
+            setText("30")
+
+            inputType = InputType.TYPE_CLASS_NUMBER
+
+        }
+
+
+
+        container.addView(etTitle)
+
+        container.addView(etDays)
+
+
+
+        AlertDialog.Builder(ctx)
+
+            .setTitle("Tạo thử thách mới")
+
+            .setView(container)
+
+            .setPositiveButton("Tạo") { _, _ ->
+
+                val title = etTitle.text.toString().trim().ifEmpty { "Thử thách mới" }
+
+                val days = etDays.text.toString().trim().toIntOrNull() ?: 30
+
+                createChallenge(title, days)
+
+            }
+
+            .setNegativeButton("Hủy", null)
+
+            .show()
+
+    }
+
+
+
+    private fun showJoinChallengeDialog() {
+
+        val ctx = requireContext()
+
+        val etCode = EditText(ctx).apply {
+
+            hint = "Nhập mã HT-XXXX"
+
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS
-            background = roundBg("#FFFFFF", 16f, "#CBD5E1", 2)
-            setPadding(dp(16), dp(14), dp(16), dp(14))
-            layoutParams = LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT
-            ).apply {
-                topMargin = dp(14)
+
+            filters = arrayOf(InputFilter.AllCaps(), InputFilter.LengthFilter(7))
+
+            setPadding(dp(20), dp(14), dp(20), dp(14))
+
+        }
+
+
+
+        AlertDialog.Builder(ctx)
+
+            .setTitle("Nhập mã thử thách")
+
+            .setView(etCode)
+
+            .setPositiveButton("Tham gia") { _, _ ->
+
+                joinChallenge(etCode.text.toString())
+
             }
+
+            .setNegativeButton("Hủy", null)
+
+            .show()
+
+    }
+
+
+
+    private fun getSavedCode(): String? {
+
+        val raw = prefs.getString(KEY_ACTIVE_CODE, null)?.trim()?.uppercase(Locale.ROOT)
+
+        return if (raw.isNullOrEmpty()) null else raw
+
+    }
+
+
+
+    private fun saveCode(code: String) {
+
+        prefs.edit { putString(KEY_ACTIVE_CODE, code.trim().uppercase(Locale.ROOT)) }
+
+    }
+
+
+
+    private fun clearSavedCode() {
+
+        prefs.edit { remove(KEY_ACTIVE_CODE) }
+
+    }
+
+
+
+    private fun renderCurrentChallengeState() {
+
+        val activeCode = getSavedCode()
+
+        if (activeCode == null) {
+
+            currentCode = null
+
+            detachMembersListener()
+
+            showEmptyState()
+
+            return
+
         }
 
-        val tvError = TextView(requireContext()).apply {
-            setTextColor("#DC2626".toColorInt())
-            textSize = 13f
-            visibility = View.GONE
-            layoutParams = LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT
-            ).apply {
-                topMargin = dp(8)
-            }
-        }
+        currentCode = activeCode
 
-        val actionRow = LinearLayout(requireContext()).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.END or Gravity.CENTER_VERTICAL
-            layoutParams = LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT
-            ).apply {
-                topMargin = dp(18)
-            }
-        }
+        showActiveChallengeState(activeCode)
 
-        val btnCancel = TextView(requireContext()).apply {
-            text = "Hủy"
-            setTextColor("#56635B".toColorInt())
-            setTypeface(null, Typeface.BOLD)
-            textSize = 15f
-            gravity = Gravity.CENTER
-            setPadding(dp(20), dp(12), dp(20), dp(12))
-            setOnClickListener { dialog.dismiss() }
-        }
+        observeLeaderboard(activeCode)
 
-        val btnJoin = Button(requireContext()).apply {
-            text = "Tham gia"
-            isAllCaps = false
-            setTextColor(Color.WHITE)
-            setTypeface(typeface, Typeface.BOLD)
-            textSize = 15f
-            background = roundBg("#15803D", 16f)
-            setPadding(dp(22), dp(10), dp(22), dp(10))
-            layoutParams = LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT,
-                dp(46)
-            ).apply {
-                marginStart = dp(10)
-            }
-        }
+    }
 
-        fun setInputError(message: String) {
-            input.background = roundBg("#FFFFFF", 16f, "#DC2626", 2)
-            tvError.text = message
-            tvError.visibility = View.VISIBLE
-        }
 
-        input.addTextChangedListener(object : TextWatcher {
-            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
-            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
-                if (tvError.visibility == View.VISIBLE) {
-                    input.background = roundBg("#FFFFFF", 16f, "#CBD5E1", 2)
-                    tvError.visibility = View.GONE
+
+    private fun showEmptyState() {
+
+        emptyChallengeBox.visibility = View.VISIBLE
+
+        activeChallengeCard.visibility = View.GONE
+
+        leaderboardCard.visibility = View.GONE
+
+        inviteCard.visibility = View.GONE
+
+        containerLeaderboard.removeAllViews()
+
+    }
+
+
+
+    private fun showActiveChallengeState(code: String) {
+
+        emptyChallengeBox.visibility = View.GONE
+
+        activeChallengeCard.visibility = View.VISIBLE
+
+        leaderboardCard.visibility = View.VISIBLE
+
+        inviteCard.visibility = View.VISIBLE
+
+        tvInviteCode.text = code
+
+
+
+        database.reference.child("challenges").child(code)
+
+            .addListenerForSingleValueEvent(object : ValueEventListener {
+
+                override fun onDataChange(snapshot: DataSnapshot) {
+
+                    if (!isAdded || view == null) return
+
+                    if (!snapshot.exists()) {
+
+                        clearSavedCode()
+
+                        renderCurrentChallengeState()
+
+                        return
+
+                    }
+
+
+
+                    val title = snapshot.child("title").getValue(String::class.java)
+
+                        ?: getString(R.string.challenges_default_title)
+
+                    val totalDays = (snapshot.child("totalDays").getValue(Int::class.java) ?: 30)
+
+                        .coerceAtLeast(1)
+
+                    val inviteCode = snapshot.child("inviteCode").getValue(String::class.java) ?: code
+
+
+
+                    currentTotalDays = totalDays
+
+                    tvChallengeTitle.text = title
+
+                    tvInviteCode.text = inviteCode
+
+                    progressChallenge.max = totalDays
+
+                    tvTeamMeta.text = "Mã nhóm: $inviteCode"
+
+                    hideBanner()
+
                 }
+
+
+
+                override fun onCancelled(error: DatabaseError) {
+
+                    if (!isAdded || view == null) return
+
+                    showBanner("Không tải được dữ liệu thử thách: ${error.message}")
+
+                }
+
+            })
+
+    }
+
+
+
+    private fun generateInviteCode(): String {
+
+        val chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
+
+        val suffix = buildString(4) {
+
+            repeat(4) {
+
+                append(chars[Random.nextInt(chars.length)])
+
             }
-            override fun afterTextChanged(s: Editable?) = Unit
+
+        }
+
+        return "HT-$suffix"
+
+    }
+
+
+
+    fun createChallenge(title: String, totalDays: Int) {
+
+        val uid = auth.currentUser?.uid
+
+        if (uid == null) {
+
+            showSafeToast("Vui lòng đăng nhập trước khi tạo thử thách")
+
+            return
+
+        }
+
+
+
+        val cleanTitle = title.trim().ifEmpty { "Thử thách mới" }
+
+        val safeTotalDays = totalDays.coerceAtLeast(1)
+
+
+
+        database.reference.child("users").child(uid)
+
+            .addListenerForSingleValueEvent(object : ValueEventListener {
+
+                override fun onDataChange(userSnap: DataSnapshot) {
+
+                    if (!isAdded || view == null) return
+
+
+
+                    val memberName = userSnap.child("name").getValue(String::class.java)
+
+                        ?: auth.currentUser?.displayName
+
+                        ?: "Thành viên"
+
+                    val level = userSnap.child("level").getValue(Int::class.java) ?: 1
+
+                    val frame = userSnap.child("frame").getValue(Int::class.java) ?: 0
+
+                    val nameColor = userSnap.child("nameColor").getValue(Int::class.java) ?: 0
+
+                    val todayKey = todayDateString()
+
+                    val code = generateInviteCode()
+
+
+
+                    val daysMap: Map<String, Boolean> = mapOf(todayKey to true)
+
+                    val memberMap: Map<String, Any> = mapOf(
+
+                        "name" to memberName,
+
+                        "level" to level,
+
+                        "frame" to frame,
+
+                        "nameColor" to nameColor,
+
+                        "days" to daysMap
+
+                    )
+
+                    val membersMap: Map<String, Any> = mapOf(uid to memberMap)
+
+
+
+                    val challengePayload: Map<String, Any> = mapOf(
+
+                        "title" to cleanTitle,
+
+                        "totalDays" to safeTotalDays,
+
+                        "createdAt" to System.currentTimeMillis(),
+
+                        "ownerUid" to uid,
+
+                        "inviteCode" to code,
+
+                        "members" to membersMap
+
+                    )
+
+
+
+                    database.reference.child("challenges").child(code)
+
+                        .setValue(challengePayload)
+
+                        .addOnCompleteListener { task ->
+
+                            if (!isAdded || view == null) return@addOnCompleteListener
+
+                            if (task.isSuccessful) {
+
+                                saveCode(code)
+
+                                showSafeToast("Đã tạo thử thách: $code")
+
+                                renderCurrentChallengeState()
+
+                            } else {
+
+                                showBanner("Không thể tạo thử thách (kiểm tra kết nối mạng)")
+
+                                showSafeToast("Tạo thử thách thất bại, vui lòng thử lại")
+
+                            }
+
+                        }
+
+                }
+
+
+
+                override fun onCancelled(error: DatabaseError) {
+
+                    if (!isAdded || view == null) return
+
+                    showBanner("Lỗi đọc thông tin người dùng: ${error.message}")
+
+                    showSafeToast("Không thể đọc hồ sơ người dùng")
+
+                }
+
+            })
+
+    }
+
+
+
+    fun joinChallenge(rawCode: String) {
+
+        val code = rawCode.trim().uppercase(Locale.ROOT)
+
+        if (code.isEmpty()) {
+
+            showSafeToast("Vui lòng nhập mã thử thách")
+
+            return
+
+        }
+
+
+
+        val uid = auth.currentUser?.uid
+
+        if (uid == null) {
+
+            showSafeToast("Vui lòng đăng nhập trước khi tham gia thử thách")
+
+            return
+
+        }
+
+
+
+        val challengeRef = database.reference.child("challenges").child(code)
+
+        challengeRef.addListenerForSingleValueEvent(object : ValueEventListener {
+
+            override fun onDataChange(challengeSnap: DataSnapshot) {
+
+                if (!isAdded || view == null) return
+
+                if (!challengeSnap.exists()) {
+
+                    showSafeToast("Không tìm thấy mã thử thách")
+
+                    return
+
+                }
+
+
+
+                database.reference.child("users").child(uid)
+
+                    .addListenerForSingleValueEvent(object : ValueEventListener {
+
+                        override fun onDataChange(userSnap: DataSnapshot) {
+
+                            if (!isAdded || view == null) return
+
+
+
+                            val memberName = userSnap.child("name").getValue(String::class.java)
+
+                                ?: auth.currentUser?.displayName
+
+                                ?: "Thành viên"
+
+                            val level = userSnap.child("level").getValue(Int::class.java) ?: 1
+
+                            val frame = userSnap.child("frame").getValue(Int::class.java) ?: 0
+
+                            val nameColor = userSnap.child("nameColor").getValue(Int::class.java) ?: 0
+
+
+
+                            val memberRef = challengeRef.child("members").child(uid)
+
+                            val existingDaysSnap = challengeSnap.child("members").child(uid).child("days")
+
+
+
+                            val updates = hashMapOf<String, Any>(
+
+                                "name" to memberName,
+
+                                "level" to level,
+
+                                "frame" to frame,
+
+                                "nameColor" to nameColor
+
+                            )
+
+                            if (!existingDaysSnap.exists()) {
+
+                                val emptyDays: Map<String, Boolean> = emptyMap()
+
+                                updates["days"] = emptyDays
+
+                            }
+
+
+
+                            memberRef.updateChildren(updates)
+
+                                .addOnCompleteListener { task ->
+
+                                    if (!isAdded || view == null) return@addOnCompleteListener
+
+                                    if (task.isSuccessful) {
+
+                                        saveCode(code)
+
+                                        showSafeToast("Đã tham gia thử thách $code")
+
+                                        renderCurrentChallengeState()
+
+                                    } else {
+
+                                        showBanner("Không thể tham gia thử thách (kiểm tra mạng)")
+
+                                        showSafeToast("Tham gia thất bại, vui lòng thử lại")
+
+                                    }
+
+                                }
+
+                        }
+
+
+
+                        override fun onCancelled(error: DatabaseError) {
+
+                            if (!isAdded || view == null) return
+
+                            showBanner("Lỗi đọc thông tin người dùng: ${error.message}")
+
+                            showSafeToast("Không đọc được thông tin người dùng")
+
+                        }
+
+                    })
+
+            }
+
+
+
+            override fun onCancelled(error: DatabaseError) {
+
+                if (!isAdded || view == null) return
+
+                showBanner("Không thể kiểm tra mã thử thách (kiểm tra mạng)")
+
+                showSafeToast("Lỗi kết nối khi tìm mã thử thách")
+
+            }
+
         })
 
-        btnJoin.setOnClickListener {
-            val code = input.text.toString().trim().uppercase()
-            val regex = Regex("^HT-[A-Z0-9]{4}$")
-            when {
-                !regex.matches(code) ->
-                    setInputError("Mã mời không đúng. Kiểm tra lại với người gửi.")
-                code == inviteCode ->
-                    setInputError("Bạn đã ở trong nhóm này rồi.")
-                else -> {
-                    statusMessage = "Đã gửi yêu cầu tham gia nhóm với mã $code."
-                    dialog.dismiss()
-                    onDone()
-                }
-            }
-        }
-
-        actionRow.addView(btnCancel)
-        actionRow.addView(btnJoin)
-        card.addView(tvTitle)
-        card.addView(input)
-        card.addView(tvError)
-        card.addView(actionRow)
-
-        dialog.setContentView(card)
-        dialog.show()
-        dialog.window?.setLayout(
-            (resources.displayMetrics.widthPixels * 0.88).toInt(),
-            ViewGroup.LayoutParams.WRAP_CONTENT
-        )
     }
 
-    private fun openCreateDialog(defaultName: String, defaultDays: String, onDone: () -> Unit) {
-        val dialog = Dialog(requireContext()).apply {
-            requestWindowFeature(Window.FEATURE_NO_TITLE)
-            window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+
+
+    fun checkInToday() {
+
+        val code = currentCode ?: getSavedCode()
+
+        if (code.isNullOrBlank()) {
+
+            showSafeToast("Bạn chưa tham gia thử thách nào")
+
+            return
+
         }
 
-        val card = LinearLayout(requireContext()).apply {
-            orientation = LinearLayout.VERTICAL
-            background = roundBg("#FFFFFF", 24f)
-            setPadding(dp(20), dp(20), dp(20), dp(18))
+
+
+        val uid = auth.currentUser?.uid
+
+        if (uid == null) {
+
+            showSafeToast("Vui lòng đăng nhập để điểm danh")
+
+            return
+
         }
 
-        val tvTitle = TextView(requireContext()).apply {
-            text = "Tạo thử thách"
-            setTextColor("#13211A".toColorInt())
-            setTypeface(null, Typeface.BOLD)
-            textSize = 18f
-        }
 
-        val etName = EditText(requireContext()).apply {
-            hint = "Tên thử thách"
-            setText(defaultName)
-            setTextColor("#13211A".toColorInt())
-            setHintTextColor("#8A968F".toColorInt())
-            textSize = 15f
-            maxLines = 1
-            background = roundBg("#FFFFFF", 16f, "#1E2923", 2)
-            setPadding(dp(16), dp(13), dp(16), dp(13))
-            layoutParams = LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT
-            ).apply {
-                topMargin = dp(14)
-            }
-        }
 
-        val etDays = EditText(requireContext()).apply {
-            hint = "Số ngày (7–60)"
-            setText(defaultDays)
-            setTextColor("#13211A".toColorInt())
-            setHintTextColor("#8A968F".toColorInt())
-            textSize = 15f
-            maxLines = 1
-            inputType = InputType.TYPE_CLASS_NUMBER
-            background = roundBg("#FFFFFF", 16f, "#1E2923", 2)
-            setPadding(dp(16), dp(13), dp(16), dp(13))
-            layoutParams = LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT
-            ).apply {
-                topMargin = dp(12)
-            }
-        }
+        val todayKey = todayDateString()
 
-        val actionRow = LinearLayout(requireContext()).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.END or Gravity.CENTER_VERTICAL
-            layoutParams = LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT
-            ).apply {
-                topMargin = dp(18)
-            }
-        }
+        val dayRef = database.reference
 
-        val btnCancel = TextView(requireContext()).apply {
-            text = "Hủy"
-            setTextColor("#56635B".toColorInt())
-            setTypeface(null, Typeface.BOLD)
-            textSize = 15f
-            gravity = Gravity.CENTER
-            setPadding(dp(18), dp(12), dp(18), dp(12))
-            setOnClickListener { dialog.dismiss() }
-        }
+            .child("challenges")
 
-        val btnConfirm = Button(requireContext()).apply {
-            text = "Tạo và lấy mã"
-            isAllCaps = false
-            setTextColor(Color.WHITE)
-            setTypeface(typeface, Typeface.BOLD)
-            textSize = 15f
-            background = roundBg("#15803D", 16f, "#13211A", 2)
-            setPadding(dp(20), dp(10), dp(20), dp(10))
-            layoutParams = LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT,
-                dp(46)
-            ).apply {
-                marginStart = dp(8)
-            }
-            setOnClickListener {
-                val name = etName.text.toString().trim()
-                val days = etDays.text.toString().toIntOrNull() ?: 0
-                if (name.isEmpty()) {
-                    statusMessage = "Nhập tên thử thách."
-                } else if (days !in 7..60) {
-                    statusMessage = "Số ngày từ 7 đến 60."
-                } else {
-                    challengeTitle = name
-                    totalDays = days
-                    currentDay = 1
-                    checkedInToday = false
-                    inviteCode = "HT-9P4M"
-                    teamMeta = "Nhóm của bạn · 1 thành viên"
-                    selectedTab = 0
-                    statusMessage = "Đã tạo \"$name\". Mã mời: $inviteCode. Bấm Gửi mã để mời bạn bè."
+            .child(code)
+
+            .child("members")
+
+            .child(uid)
+
+            .child("days")
+
+            .child(todayKey)
+
+
+
+        dayRef.addListenerForSingleValueEvent(object : ValueEventListener {
+
+            override fun onDataChange(snapshot: DataSnapshot) {
+
+                if (!isAdded || view == null) return
+
+                val alreadyChecked = snapshot.getValue(Boolean::class.java) == true
+
+                if (alreadyChecked) {
+
+                    showSafeToast("Bạn đã điểm danh hôm nay rồi")
+
+                    return
+
                 }
-                dialog.dismiss()
-                onDone()
+
+
+
+                dayRef.setValue(true)
+
+                    .addOnCompleteListener { task ->
+
+                        if (!isAdded || view == null) return@addOnCompleteListener
+
+                        if (task.isSuccessful) {
+
+                            showSafeToast("Điểm danh hôm nay thành công")
+
+                        } else {
+
+                            showBanner("Điểm danh thất bại (kiểm tra kết nối mạng)")
+
+                            showSafeToast("Không thể điểm danh lúc này")
+
+                        }
+
+                    }
+
             }
+
+
+
+            override fun onCancelled(error: DatabaseError) {
+
+                if (!isAdded || view == null) return
+
+                showBanner("Lỗi kiểm tra điểm danh: ${error.message}")
+
+                showSafeToast("Không kiểm tra được trạng thái điểm danh")
+
+            }
+
+        })
+
+    }
+
+
+
+    private fun observeLeaderboard(code: String) {
+
+        detachMembersListener()
+
+        membersRef = database.reference
+
+            .child("challenges")
+
+            .child(code)
+
+            .child("members")
+
+
+
+        val listener = object : ValueEventListener {
+
+            override fun onDataChange(snapshot: DataSnapshot) {
+
+                if (!isAdded || view == null) return
+
+
+
+                val items = mutableListOf<MemberRankItem>()
+
+                for (memberSnap in snapshot.children) {
+
+                    val memberUid = memberSnap.key ?: continue
+
+                    val name = memberSnap.child("name").getValue(String::class.java) ?: "Thành viên"
+
+                    val level = memberSnap.child("level").getValue(Int::class.java) ?: 1
+
+                    val frame = memberSnap.child("frame").getValue(Int::class.java) ?: 0
+
+                    val nameColor = memberSnap.child("nameColor").getValue(Int::class.java) ?: 0
+
+
+
+                    var dayCount = 0
+
+                    for (daySnap in memberSnap.child("days").children) {
+
+                        val isDone = try {
+
+                            daySnap.getValue(Boolean::class.java)
+
+                        } catch (_: DatabaseException) {
+
+                            null
+
+                        }
+
+                        if (isDone == true) {
+
+                            dayCount++
+
+                        }
+
+                    }
+
+
+
+                    items.add(
+
+                        MemberRankItem(
+
+                            uid = memberUid,
+
+                            name = name,
+
+                            level = level,
+
+                            frame = frame,
+
+                            nameColor = nameColor,
+
+                            dayCount = dayCount
+
+                        )
+
+                    )
+
+                }
+
+
+
+                val sorted = items.sortedByDescending { it.dayCount }
+
+                updateSummaryProgress(sorted)
+
+                renderLeaderboard(sorted)
+
+                hideBanner()
+
+            }
+
+
+
+            override fun onCancelled(error: DatabaseError) {
+
+                if (!isAdded || view == null) return
+
+                showBanner("Mất kết nối hoặc không tải được bảng xếp hạng: ${error.message}")
+
+            }
+
         }
 
-        actionRow.addView(btnCancel)
-        actionRow.addView(btnConfirm)
-        card.addView(tvTitle)
-        card.addView(etName)
-        card.addView(etDays)
-        card.addView(actionRow)
 
-        dialog.setContentView(card)
-        dialog.show()
-        dialog.window?.setLayout(
-            (resources.displayMetrics.widthPixels * 0.88).toInt(),
-            ViewGroup.LayoutParams.WRAP_CONTENT
-        )
+
+        membersListener = listener
+
+        membersRef.addValueEventListener(listener)
+
     }
+
+
+
+    private fun updateSummaryProgress(sorted: List<MemberRankItem>) {
+
+        val myUid = auth.currentUser?.uid
+
+        val myDays = sorted.firstOrNull { it.uid == myUid }?.dayCount
+
+            ?: sorted.firstOrNull()?.dayCount
+
+            ?: 0
+
+        val total = currentTotalDays.coerceAtLeast(1)
+
+        val clampedDays = myDays.coerceAtMost(total)
+
+        val remaining = (total - clampedDays).coerceAtLeast(0)
+
+
+
+        progressChallenge.max = total
+
+        progressChallenge.progress = clampedDays
+
+        tvDayProgress.text = "Đã đi được $clampedDays/$total ngày"
+
+        tvDaysLeft.text = "Còn $remaining ngày"
+
+        tvTeamMeta.text = "Mã: ${currentCode ?: ""} • ${sorted.size} thành viên"
+
+    }
+
+
+
+    private fun renderLeaderboard(items: List<MemberRankItem>) {
+
+        val ctx = requireContext()
+
+        containerLeaderboard.removeAllViews()
+
+
+
+        if (items.isEmpty()) {
+
+            val tvEmpty = TextView(ctx).apply {
+
+                text = "Chưa có thành viên nào trong thử thách."
+
+                setTextColor(Color.parseColor("#56635B"))
+
+                textSize = 14f
+
+            }
+
+            containerLeaderboard.addView(tvEmpty)
+
+            return
+
+        }
+
+
+
+        items.forEachIndexed { index, item ->
+
+            val row = LinearLayout(ctx).apply {
+
+                orientation = LinearLayout.HORIZONTAL
+
+                gravity = Gravity.CENTER_VERTICAL
+
+                setPadding(dp(4), dp(8), dp(4), dp(8))
+
+            }
+
+
+
+            val tvRank = TextView(ctx).apply {
+
+                text = "#${index + 1}"
+
+                setTextColor(Color.parseColor("#56635B"))
+
+                textSize = 14f
+
+                layoutParams = LinearLayout.LayoutParams(dp(34), LinearLayout.LayoutParams.WRAP_CONTENT)
+
+            }
+
+
+
+            val frameView = ImageView(ctx).apply {
+
+                val lp = LinearLayout.LayoutParams(dp(36), dp(36))
+
+                lp.marginEnd = dp(10)
+
+                layoutParams = lp
+
+            }
+
+
+
+            val nameView = TextView(ctx).apply {
+
+                text = item.name
+
+                textSize = 15f
+
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+
+            }
+
+
+
+            val tvDays = TextView(ctx).apply {
+
+                text = "${item.dayCount} ngày"
+
+                setTextColor(Color.parseColor("#13211A"))
+
+                textSize = 14f
+
+            }
+
+
+
+            LevelRules.applyLook(frameView, nameView, item.frame, item.nameColor)
+
+
+
+            row.addView(tvRank)
+
+            row.addView(frameView)
+
+            row.addView(nameView)
+
+            row.addView(tvDays)
+
+            containerLeaderboard.addView(row)
+
+        }
+
+    }
+
+
+
+    private fun copyAndShareCode(code: String) {
+
+        val clipboard = requireContext().getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+
+        clipboard.setPrimaryClip(ClipData.newPlainText("InviteCode", code))
+
+
+
+        val shareIntent = Intent(Intent.ACTION_SEND).apply {
+
+            type = "text/plain"
+
+            putExtra(Intent.EXTRA_TEXT, "Tham gia thử thách trên HabitTracker bằng mã: $code")
+
+        }
+
+        try {
+
+            startActivity(Intent.createChooser(shareIntent, "Chia sẻ mã thử thách"))
+
+        } catch (_: Exception) {
+
+            showSafeToast("Đã sao chép mã $code")
+
+        }
+
+    }
+
+
+
+    private fun showBanner(message: String) {
+
+        if (!isAdded) return
+
+        tvStatusBanner.text = message
+
+        tvStatusBanner.visibility = View.VISIBLE
+
+    }
+
+
+
+    private fun hideBanner() {
+
+        if (!isAdded) return
+
+        tvStatusBanner.visibility = View.GONE
+
+    }
+
+
+
+    private fun detachMembersListener() {
+
+        membersListener?.let {
+
+            try {
+
+                membersRef.removeEventListener(it)
+
+            } catch (_: Exception) {
+
+            }
+
+        }
+
+        membersListener = null
+
+    }
+
+
+
+    private fun todayDateString(): String {
+
+        return SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
+
+    }
+
+
+
+    private fun showSafeToast(message: String) {
+
+        if (!isAdded) return
+
+        Toast.makeText(requireContext().applicationContext, message, Toast.LENGTH_SHORT).show()
+
+    }
+
+
+
+    private fun dp(value: Int): Int {
+
+        return (value * resources.displayMetrics.density).toInt()
+
+    }
+
+
+
+    companion object {
+
+        private const val PREFS_NAME = "habit_prefs"
+
+        private const val KEY_ACTIVE_CODE = "active_challenge_code"
+
+    }
+
 }
