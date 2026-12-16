@@ -36,6 +36,8 @@ import android.widget.Button
 
 import android.widget.EditText
 
+import android.widget.FrameLayout
+
 import android.widget.ImageView
 
 import android.widget.LinearLayout
@@ -235,6 +237,64 @@ class ChallengesFragment : Fragment() {
         selectMineTab()
 
         renderCurrentChallengeState()
+
+    }
+
+
+
+    override fun onResume() {
+
+        super.onResume()
+
+        syncMyProfileToCurrentChallenge()
+
+    }
+
+
+
+    // Đồng bộ tên mới nhất (khi đổi ở Tài khoản) và khung/màu mới nhất lên bảng xếp hạng thử thách
+
+    private fun syncMyProfileToCurrentChallenge() {
+
+        val code = currentCode ?: getSavedCode() ?: return
+
+        val user = auth.currentUser ?: return
+
+        val uid = user.uid
+
+        val authName = user.displayName?.trim().takeIf { !it.isNullOrEmpty() }
+
+        database.reference.child("users").child(uid).get()
+
+            .addOnSuccessListener { userSnap ->
+
+                if (!isAdded) return@addOnSuccessListener
+
+                val dbName = userSnap.child("name").getValue(String::class.java)?.trim()
+
+                val latestName = authName ?: dbName?.takeIf { it.isNotEmpty() }
+
+                    ?: user.email?.substringBefore("@") ?: "Bạn"
+
+                val frame = userSnap.child("frame").getValue(Int::class.java) ?: 0
+
+                val nameColor = userSnap.child("nameColor").getValue(Int::class.java) ?: 0
+
+                val updates = mapOf<String, Any>(
+
+                    "name" to latestName,
+
+                    "frame" to frame,
+
+                    "nameColor" to nameColor
+
+                )
+
+                database.reference.child("challenges").child(code).child("members").child(uid)
+
+                    .updateChildren(updates)
+
+            }
 
     }
 
@@ -948,7 +1008,9 @@ class ChallengesFragment : Fragment() {
 
 
 
-                    val daysMap: Map<String, Boolean> = mapOf(todayKey to true)
+                    // Mới tạo thử thách là 0 ngày, bấm "Điểm danh hôm nay" mới tính 1 ngày
+
+                    val daysMap: Map<String, Boolean> = emptyMap()
 
                     val memberMap: Map<String, Any> = mapOf(
 
@@ -1496,15 +1558,59 @@ class ChallengesFragment : Fragment() {
 
 
 
-            val frameView = ImageView(ctx).apply {
+            val frameView = FrameLayout(ctx).apply {
 
-                val lp = LinearLayout.LayoutParams(dp(36), dp(36))
+                val lp = LinearLayout.LayoutParams(dp(44), dp(44))
 
                 lp.marginEnd = dp(10)
 
                 layoutParams = lp
 
+                setPadding(dp(5), dp(5), dp(5), dp(5))
+
             }
+
+
+
+            val initials = item.name.trim().split(" ").filter { it.isNotEmpty() }.let { parts ->
+
+                when {
+
+                    parts.isEmpty() -> "U"
+
+                    parts.size == 1 -> parts[0].take(2).uppercase()
+
+                    else -> "${parts.first().first()}${parts.last().first()}".uppercase()
+
+                }
+
+            }
+
+            val avatarCircle = TextView(ctx).apply {
+
+                text = initials
+
+                setTextColor(Color.WHITE)
+
+                textSize = 12f
+
+                typeface = Typeface.DEFAULT_BOLD
+
+                gravity = Gravity.CENTER
+
+                setBackgroundResource(R.drawable.bg_avatar_circle_ink)
+
+                layoutParams = FrameLayout.LayoutParams(
+
+                    FrameLayout.LayoutParams.MATCH_PARENT,
+
+                    FrameLayout.LayoutParams.MATCH_PARENT
+
+                )
+
+            }
+
+            frameView.addView(avatarCircle)
 
 
 

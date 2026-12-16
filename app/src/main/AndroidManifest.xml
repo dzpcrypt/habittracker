@@ -93,6 +93,15 @@
         <activity
             android:name=".SettingsActivity"
             android:exported="false" />
+
+        <activity
+            android:name=".ui.JournalActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
+            android:name=".ui.notifications.NotificationsActivity"
+            android:exported="false" />
     </application>
 
 </manifest>

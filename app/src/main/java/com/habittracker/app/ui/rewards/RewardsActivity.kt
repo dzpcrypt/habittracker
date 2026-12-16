@@ -141,7 +141,9 @@ class RewardsActivity : AppCompatActivity() {
         tierList.removeAllViews()
         for (i in 0 until 6) {
             val v = LayoutInflater.from(this).inflate(R.layout.item_tier_level, tierList, false)
-            v.findViewById<View>(R.id.ring).setBackgroundResource(LevelRules.FRAMES[i])
+            val ringView = v.findViewById<View>(R.id.ring)
+            ringView.background = null
+            ringView.foreground = ContextCompat.getDrawable(this, LevelRules.FRAMES[i])
             val tvTier = v.findViewById<TextView>(R.id.tvTierName)
             tvTier.text = "Cấp " + levels[i] + " · " + titles[i]
             tvTier.setTextColor(ContextCompat.getColor(this, LevelRules.NAME_COLORS[i]))
@@ -227,7 +229,8 @@ private class FrameAdapter(
         val ctx = holder.itemView.context
         val locked = position > maxTier
 
-        holder.ring.setBackgroundResource(LevelRules.FRAMES[position])          // A06
+        holder.ring.background = null
+        holder.ring.foreground = ContextCompat.getDrawable(holder.itemView.context, LevelRules.FRAMES[position])
         holder.ring.alpha = if (locked) 0.45f else 1f
         holder.tvName.text = names[position]
         if (locked) {

@@ -31,9 +31,9 @@ class RewardsViewModel : ViewModel() {
         } else {
             RewardsRepository.load(uid,
                 onResult = { u ->
-                    val level = u.level.coerceAtLeast(1)
+                    val level = 20 // TAM TEST FULL CAP (nho tra ve u.level.coerceAtLeast(1))
                     // Chưa ai lưu xp thì lấy mốc đầu của cấp hiện tại
-                    val xp = u.xp ?: ((level - 1) * LevelRules.XP_PER_LEVEL)
+                    val xp = (level - 1) * LevelRules.XP_PER_LEVEL
                     _state.value = RewardsState(u.name, level, xp, u.frame.coerceIn(0, 5), u.nameColor.coerceIn(0, 5))
                 },
                 onError = {

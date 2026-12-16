@@ -1,6 +1,7 @@
 package com.habittracker.app.ui.auth
 
 import android.content.Intent
+import android.content.res.ColorStateList
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
@@ -13,6 +14,7 @@ import android.widget.ProgressBar
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import com.google.firebase.FirebaseNetworkException
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException
@@ -35,6 +37,10 @@ class RegisterActivity : AppCompatActivity() {
     private lateinit var btnRegister: Button
     private lateinit var progress: ProgressBar
     private lateinit var tvGoLogin: TextView
+    private lateinit var bar1: View
+    private lateinit var bar2: View
+    private lateinit var bar3: View
+    private lateinit var tvStrength: TextView
 
     private val auth: FirebaseAuth by lazy { FirebaseAuth.getInstance() }
 
@@ -53,6 +59,10 @@ class RegisterActivity : AppCompatActivity() {
         btnRegister = findViewById(R.id.btnRegister)
         progress = findViewById(R.id.progress)
         tvGoLogin = findViewById(R.id.tvGoLogin)
+        bar1 = findViewById(R.id.bar1)
+        bar2 = findViewById(R.id.bar2)
+        bar3 = findViewById(R.id.bar3)
+        tvStrength = findViewById(R.id.tvStrength)
 
         btnBack.setOnClickListener {
             finish()
@@ -68,6 +78,7 @@ class RegisterActivity : AppCompatActivity() {
             override fun afterTextChanged(s: Editable?) {
                 tvEmailError.visibility = View.GONE
                 tvPassword2Error.visibility = View.GONE
+                updatePasswordStrength()
                 updateRegisterButtonState()
             }
         }
@@ -81,10 +92,48 @@ class RegisterActivity : AppCompatActivity() {
             updateRegisterButtonState()
         }
 
+        updatePasswordStrength()
         updateRegisterButtonState()
 
         btnRegister.setOnClickListener {
             registerWithFirebase()
+        }
+    }
+
+    // Tô màu 3 thanh độ mạnh mật khẩu: Yếu (đỏ), Trung bình (cam), Mạnh (xanh)
+    private fun updatePasswordStrength() {
+        val pw = etPassword.text.toString()
+        val off = ColorStateList.valueOf(ContextCompat.getColor(this, R.color.border_soft))
+        if (pw.isEmpty()) {
+            bar1.backgroundTintList = off
+            bar2.backgroundTintList = off
+            bar3.backgroundTintList = off
+            tvStrength.text = ""
+            return
+        }
+
+        val hasDigit = pw.any { it.isDigit() }
+        val hasUpper = pw.any { it.isUpperCase() }
+        val level = when {
+            pw.length >= 8 && hasDigit && hasUpper -> 3
+            pw.length >= 6 -> 2
+            else -> 1
+        }
+
+        val colorRes = when (level) {
+            3 -> R.color.primary
+            2 -> R.color.orange
+            else -> R.color.error
+        }
+        val active = ColorStateList.valueOf(ContextCompat.getColor(this, colorRes))
+        bar1.backgroundTintList = active
+        bar2.backgroundTintList = if (level >= 2) active else off
+        bar3.backgroundTintList = if (level >= 3) active else off
+        tvStrength.setTextColor(ContextCompat.getColor(this, colorRes))
+        tvStrength.text = when (level) {
+            3 -> "Mạnh"
+            2 -> "Trung bình"
+            else -> "Yếu"
         }
     }
 

@@ -74,10 +74,10 @@
 
                 <FrameLayout
                     android:id="@+id/avatarFrame"
-                    android:layout_width="88dp"
-                    android:layout_height="88dp"
-                    android:padding="5dp"
-                    tools:background="@drawable/frame_2">
+                    android:layout_width="96dp"
+                    android:layout_height="96dp"
+                    android:padding="10dp"
+                    tools:foreground="@drawable/frame_2">
 
                     <TextView
                         android:id="@+id/tvInitials"

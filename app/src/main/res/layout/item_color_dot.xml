@@ -11,8 +11,6 @@
         android:layout_height="48dp"
         android:layout_gravity="center"
         android:background="@drawable/bg_color_ring"
-        android:clickable="true"
-        android:focusable="true"
         android:padding="3dp">
 
         <View

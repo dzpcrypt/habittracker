@@ -92,7 +92,11 @@ class JournalFragment : Fragment() {
         rvJournalHistory = view.findViewById(R.id.rvJournalHistory)
 
         btnBack.setOnClickListener {
-            parentFragmentManager.popBackStack()
+            if (parentFragmentManager.backStackEntryCount > 0) {
+                parentFragmentManager.popBackStack()
+            } else {
+                activity?.finish()
+            }
         }
 
         setupSubtitle()

@@ -16,10 +16,10 @@
 
     <FrameLayout
         android:id="@+id/ring"
-        android:layout_width="54dp"
-        android:layout_height="54dp"
-        android:padding="4dp"
-        tools:background="@drawable/frame_3">
+        android:layout_width="68dp"
+        android:layout_height="68dp"
+        android:padding="8dp"
+        tools:foreground="@drawable/frame_3">
 
         <View
             android:layout_width="match_parent"

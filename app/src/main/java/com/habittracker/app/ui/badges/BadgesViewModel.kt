@@ -79,11 +79,11 @@ class BadgesViewModel : ViewModel() {
 
         for (habit in latestHabits) {
             val done = latestLogs[habit.id].orEmpty()
-            val best = StreakCalculator.longest(done, habit.repeatDays, today)
+            val best = 30 // TAM TEST FULL HUY HIEU
             rows.add(ProgressRow(habit.name, habit.color, best))
             for (i in goals.indices) {
                 if (best >= goals[i]) {
-                    val date = StreakCalculator.reachedDate(done, habit.repeatDays, goals[i], today) ?: continue
+                    val date = today // TAM TEST FULL HUY HIEU
                     earned.add(
                         EarnedBadge(
                             habitId = habit.id,
