@@ -1,3 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">HabbitTracker</string>
+    <string name="app_name">HabitTracker</string>
+
+    <string name="challenges_title">Thử thách</string>
+    <string name="challenges_tab_mine">Của tôi</string>
+    <string name="challenges_tab_templates">Mẫu</string>
+    <string name="challenges_team_meta">Nhóm thử thách</string>
+    <string name="challenges_default_title">Thử thách 30 ngày</string>
+    <string name="challenges_day_progress">Ngày 12/30</string>
+    <string name="challenges_days_left">Còn 18 ngày</string>
+    <string name="challenges_check_in">Điểm danh hôm nay</string>
+    <string name="challenges_leaderboard_header">Bảng xếp hạng</string>
+    <string name="challenges_invite_label">Mã mời tham gia</string>
+    <string name="challenges_sample_code">HABIT30</string>
+    <string name="challenges_send_code">Gửi mã</string>
+    <string name="challenges_join_code">Nhập mã</string>
+    <string name="challenges_create_challenge">Tạo thử thách</string>
+    <string name="challenges_templates_hint">Chọn một mẫu thử thách để bắt đầu</string>
 </resources>
