@@ -11,9 +11,12 @@ class LoginActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_login)
 
-        // Mở màn Đăng ký bằng Intent (A04)
         findViewById<TextView>(R.id.tvGoRegister).setOnClickListener {
             startActivity(Intent(this, RegisterActivity::class.java))
+        }
+
+        findViewById<TextView>(R.id.tvForgot).setOnClickListener {
+            startActivity(Intent(this, ForgotPasswordActivity::class.java))
         }
     }
 }
