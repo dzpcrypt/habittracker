@@ -1,5 +1,6 @@
 package com.habittracker.app.ui.library
 
+import android.content.Intent
 import android.os.Bundle
 import android.view.Gravity
 import android.view.View
@@ -10,17 +11,22 @@ import android.widget.ProgressBar
 import android.widget.RadioButton
 import android.widget.RadioGroup
 import android.widget.TextView
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.SearchView
 import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.google.android.material.snackbar.Snackbar
 import com.habittracker.app.R
+import com.habittracker.app.util.Extras
 import kotlinx.coroutines.launch
 
 class LibraryActivity : AppCompatActivity() {
@@ -30,7 +36,15 @@ class LibraryActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
         setContentView(R.layout.activity_library)
+
+        val root = findViewById<View>(android.R.id.content)
+        ViewCompat.setOnApplyWindowInsetsListener(root) { v, insets ->
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            v.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+            insets
+        }
 
         val rv = findViewById<RecyclerView>(R.id.rvLibrary)
         val progress = findViewById<ProgressBar>(R.id.progress)
@@ -42,7 +56,25 @@ class LibraryActivity : AppCompatActivity() {
         findViewById<ImageView>(R.id.btnBack).setOnClickListener { finish() }
         findViewById<Button>(R.id.btnRetry).setOnClickListener { vm.load() }
 
-        adapter = LibraryAdapter { item -> /* 4E: thêm vào Firebase */ }
+        val isPicker = callingActivity != null
+        adapter = LibraryAdapter(isPickerMode = isPicker) { item ->
+            if (isPicker) {
+                // Được mở bằng registerForActivityResult (từ AddHabitActivity): trả mẫu về rồi đóng
+                val data = Intent()
+                    .putExtra(Extras.HABIT_NAME, item.name)
+                    .putExtra(Extras.HABIT_DESC, item.description)
+                    .putExtra(Extras.HABIT_ICON, item.icon)
+                    .putExtra(Extras.HABIT_COLOR, item.color)
+                setResult(RESULT_OK, data)
+                finish()
+            } else {
+                // Mở trực tiếp: thêm nhanh vào danh sách thói quen trên Firebase (A15.3)
+                vm.addToHabits(item) { err ->
+                    val msg = if (err == null) "Đã thêm “${item.name}”" else "Không thêm được: $err"
+                    Snackbar.make(rv, msg, Snackbar.LENGTH_SHORT).show()
+                }
+            }
+        }
         rv.layoutManager = LinearLayoutManager(this)
         rv.adapter = adapter
 
@@ -69,6 +101,7 @@ class LibraryActivity : AppCompatActivity() {
                                 View.VISIBLE else View.GONE
                     }
                 }
+                launch { vm.addedNames.collect { adapter.setAddedNames(it) } }
                 launch { vm.categories.collect { buildChips(it) } }
                 launch {
                     vm.loading.collect { progress.visibility = if (it) View.VISIBLE else View.GONE }
