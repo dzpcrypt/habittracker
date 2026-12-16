@@ -1,6 +1,7 @@
 package com.habittracker.app.ui.addhabit
 
 import android.app.TimePickerDialog
+import android.content.Intent
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.content.res.ColorStateList
@@ -14,8 +15,8 @@ import android.widget.EditText
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
-import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
@@ -30,6 +31,7 @@ import com.google.android.material.snackbar.Snackbar
 import com.google.android.material.materialswitch.MaterialSwitch
 import com.habittracker.app.R
 import com.habittracker.app.data.model.Habit
+import com.habittracker.app.ui.library.LibraryActivity
 import com.habittracker.app.util.Extras
 import kotlinx.coroutines.launch
 
@@ -60,6 +62,37 @@ class AddHabitActivity : AppCompatActivity() {
     private lateinit var dayChecks: List<CheckBox>
     private lateinit var switchRemind: MaterialSwitch
     private var isEdit = false
+
+    // Nhận thói quen mẫu khi chọn từ màn Thư viện (TV3)
+    private val libraryLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode != RESULT_OK) return@registerForActivityResult
+        val data = result.data ?: return@registerForActivityResult
+
+        val name = data.getStringExtra(Extras.HABIT_NAME)
+        if (!name.isNullOrBlank()) {
+            edtName.setText(name)
+        }
+        val desc = data.getStringExtra(Extras.HABIT_DESC)
+        if (desc != null) {
+            edtDesc.setText(desc)
+        }
+        val icon = data.getStringExtra(Extras.HABIT_ICON)
+        val iconIdx = iconKeys.indexOf(icon)
+        if (iconIdx >= 0) {
+            vm.iconIndex = iconIdx
+        }
+        val color = data.getStringExtra(Extras.HABIT_COLOR)
+        val colorIdx = colors.indexOfFirst { it.equals(color, ignoreCase = true) }
+        if (colorIdx >= 0) {
+            vm.colorIndex = colorIdx
+        }
+
+        showColors()
+        showIcons()
+        updatePreview()
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -103,8 +136,7 @@ class AddHabitActivity : AppCompatActivity() {
         findViewById<View>(R.id.btnBack).setOnClickListener { finish() }
 
         findViewById<View>(R.id.btnLibrary).setOnClickListener {
-            // TODO TV3: mở LibraryActivity, nhận thói quen mẫu bằng setResult
-            Toast.makeText(this, "Thư viện mẫu (TV3)", Toast.LENGTH_SHORT).show()
+            libraryLauncher.launch(Intent(this, LibraryActivity::class.java))
         }
 
         edtName.doAfterTextChanged {
