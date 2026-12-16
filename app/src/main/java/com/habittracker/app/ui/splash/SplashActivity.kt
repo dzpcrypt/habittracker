@@ -10,8 +10,10 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
+import com.google.firebase.auth.FirebaseAuth
 import com.habittracker.app.MainActivity
 import com.habittracker.app.R
+import com.habittracker.app.ui.auth.LoginActivity
 import com.habittracker.app.ui.onboarding.OnboardingActivity
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -49,8 +51,9 @@ class SplashActivity : AppCompatActivity() {
         val seen = prefs.getBoolean(OnboardingActivity.KEY_SEEN, false)
         if (!seen) {
             startActivity(Intent(this, OnboardingActivity::class.java))
+        } else if (FirebaseAuth.getInstance().currentUser == null) {
+            startActivity(Intent(this, LoginActivity::class.java))
         } else {
-            // TODO TV2: chưa đăng nhập thì mở LoginActivity
             startActivity(Intent(this, MainActivity::class.java))
         }
         finish()   // bấm Back không quay lại màn chờ

@@ -1,18 +1,18 @@
 package com.habittracker.app
 
+import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
-import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.viewpager2.widget.ViewPager2
-import com.habittracker.app.util.NotificationHelper
+import com.habittracker.app.ui.auth.LoginActivity
 import com.habittracker.app.ui.main.MainPagerAdapter
 import com.google.android.material.tabs.TabLayout
 import com.google.android.material.tabs.TabLayoutMediator
@@ -41,35 +41,13 @@ class MainActivity : AppCompatActivity() {
             insets
         }
 
-        // Đã có người đăng nhập thì vào app luôn
-        if (FirebaseAuth.getInstance().currentUser != null) {
-            setupTabs()
-        } else {
-            signInTest()
+        // Chưa đăng nhập thì chuyển sang màn Đăng nhập
+        if (FirebaseAuth.getInstance().currentUser == null) {
+            startActivity(Intent(this, LoginActivity::class.java))
+            finish()
+            return
         }
-    }
-
-    // TODO TV2: xoa khi co man Dang nhap
-    private fun signInTest() {
-        FirebaseAuth.getInstance().signInWithEmailAndPassword("test@habit.com", "123456")
-            .addOnCompleteListener { task ->
-                if (task.isSuccessful) {
-                    setupTabs()
-                } else {
-                    showLoginError(task.exception?.message ?: "Lỗi không xác định")
-                }
-            }
-    }
-
-    // Không để màn hình trắng: báo lỗi và cho thử lại hoặc thoát
-    private fun showLoginError(message: String) {
-        AlertDialog.Builder(this)
-            .setTitle("Không đăng nhập được")
-            .setMessage("Không đăng nhập được: $message")
-            .setCancelable(false)
-            .setPositiveButton("Thử lại") { _, _ -> signInTest() }
-            .setNegativeButton("Thoát") { _, _ -> finish() }
-            .show()
+        setupTabs()
     }
 
     // Phải đăng nhập xong mới tạo tab, vì màn Hôm nay cần uid để đọc Firebase

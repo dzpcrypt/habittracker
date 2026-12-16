@@ -21,6 +21,7 @@ import com.google.android.material.snackbar.Snackbar
 import com.google.firebase.auth.FirebaseAuth
 import com.habittracker.app.MainActivity
 import com.habittracker.app.R
+import com.habittracker.app.ui.auth.LoginActivity
 import kotlinx.coroutines.launch
 
 class SetupActivity : AppCompatActivity() {
@@ -60,9 +61,11 @@ class SetupActivity : AppCompatActivity() {
             insets
         }
 
-        // TODO TV2: xoa khi co man Dang ky (Dang ky xong da dang nhap san roi moi mo man nay)
+        // Chưa đăng nhập thì chuyển về màn Đăng nhập
         if (FirebaseAuth.getInstance().currentUser == null) {
-            FirebaseAuth.getInstance().signInWithEmailAndPassword("test@habit.com", "123456")
+            startActivity(Intent(this, LoginActivity::class.java))
+            finish()
+            return
         }
 
         tvSuggestTitle = findViewById(R.id.tvSuggestTitle)

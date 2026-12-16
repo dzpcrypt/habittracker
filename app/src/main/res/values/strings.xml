@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">HabitTracker</string>
+    <string name="app_name">Habit Tracker</string>
 
     <string name="challenges_title">Thử thách</string>
     <string name="challenges_tab_mine">Của tôi</string>
