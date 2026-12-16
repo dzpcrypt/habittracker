@@ -2,6 +2,7 @@ package com.habittracker.app
 
 import android.content.Context
 import android.graphics.Color
+import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.view.View
 import android.widget.ImageButton
@@ -102,9 +103,16 @@ class AppearanceActivity : AppCompatActivity() {
 
         themeViews.forEach { (key, view) ->
             val isSelected = key == selectedThemeKey
-            view.alpha = if (isSelected) 1.0f else 0.85f
-            view.scaleX = if (isSelected) 1.02f else 1.0f
-            view.scaleY = if (isSelected) 1.02f else 1.0f
+            val opt = themes[key] ?: theme
+            val bg = GradientDrawable()
+            bg.cornerRadius = 14f * resources.displayMetrics.density
+            bg.setColor(if (isSelected) Color.parseColor(opt.softBgHex) else Color.WHITE)
+            bg.setStroke(
+                (if (isSelected) 3 else 2) * resources.displayMetrics.density.toInt(),
+                if (isSelected) Color.parseColor(opt.accentHex) else Color.parseColor("#13211A")
+            )
+            view.background = bg
+            view.alpha = 1.0f
         }
 
         val scaleFactor = when (selectedTextSizeKey) {

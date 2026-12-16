@@ -1,6 +1,7 @@
 package com.habittracker.app.ui.profile
 
 import android.content.Intent
+import android.graphics.BitmapFactory
 import android.net.Uri
 import android.os.Bundle
 import android.view.View
@@ -37,14 +38,13 @@ class AccountActivity : AppCompatActivity() {
         ActivityResultContracts.GetContent()
     ) { uri: Uri? ->
         if (uri != null) {
-            // TODO (C8): gọi ImageUtils.saveFromUri(this, uri, "avatar.jpg")
+            val outFile = avatarFileForCurrentUser()
             contentResolver.openInputStream(uri)?.use { input ->
-                val outFile = File(filesDir, "avatar.jpg")
                 outFile.outputStream().use { output ->
                     input.copyTo(output)
                 }
             }
-            renderAvatar(etDisplayName.text.toString().ifBlank { "Minh Anh" })
+            renderAvatar(etDisplayName.text.toString().ifBlank { "Người dùng" })
             Toast.makeText(this, "Đã cập nhật ảnh đại diện trên máy này", Toast.LENGTH_SHORT).show()
         }
     }
@@ -209,6 +209,11 @@ class AccountActivity : AppCompatActivity() {
         finish()
     }
 
+    private fun avatarFileForCurrentUser(): File {
+        val uid = auth.currentUser?.uid ?: "guest"
+        return File(filesDir, "avatar_$uid.jpg")
+    }
+
     private fun renderAvatar(name: String) {
         val words = name.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }
         val initials = when {
@@ -218,10 +223,12 @@ class AccountActivity : AppCompatActivity() {
         }
         tvAccountInitials.text = initials
 
-        val avatarFile = File(filesDir, "avatar.jpg")
-        if (avatarFile.exists() && avatarFile.length() > 0L) {
-            // TODO (C8): gọi ImageUtils.load(this, avatarFile, ivAccountAvatar)
-            ivAccountAvatar.setImageURI(Uri.fromFile(avatarFile))
+        val avatarFile = avatarFileForCurrentUser()
+        val bmp = if (avatarFile.exists() && avatarFile.length() > 0L) {
+            BitmapFactory.decodeFile(avatarFile.absolutePath)
+        } else null
+        if (bmp != null) {
+            ivAccountAvatar.setImageBitmap(bmp)
             ivAccountAvatar.visibility = View.VISIBLE
             tvAccountInitials.visibility = View.GONE
         } else {

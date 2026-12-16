@@ -1,8 +1,10 @@
 package com.habittracker.app.ui.today
 
 import android.content.Intent
+import android.graphics.BitmapFactory
 import android.os.Bundle
 import android.view.View
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
@@ -21,6 +23,7 @@ import com.habittracker.app.ui.addhabit.AddHabitActivity
 import com.habittracker.app.ui.notifications.NotificationsActivity
 import com.habittracker.app.util.Extras
 import kotlinx.coroutines.launch
+import java.io.File
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -31,6 +34,7 @@ class TodayFragment : Fragment(R.layout.fragment_today) {
 
     private lateinit var tvDayLabel: TextView
     private lateinit var tvAvatar: TextView
+    private lateinit var ivAvatar: ImageView
     private lateinit var daysRow: LinearLayout
     private lateinit var tvDone: TextView
     private lateinit var tvTotal: TextView
@@ -71,8 +75,9 @@ class TodayFragment : Fragment(R.layout.fragment_today) {
             (requireActivity() as MainActivity).openTab(1)
         }
         tvAvatar = view.findViewById(R.id.tvAvatar)
+        ivAvatar = view.findViewById(R.id.ivAvatar)
         updateAvatarInitials()
-        tvAvatar.setOnClickListener {
+        view.findViewById<View>(R.id.avatarBox).setOnClickListener {
             (requireActivity() as MainActivity).openTab(4)
         }
         view.findViewById<View>(R.id.btnBell).setOnClickListener {
@@ -217,7 +222,7 @@ class TodayFragment : Fragment(R.layout.fragment_today) {
         updateAvatarInitials()
     }
 
-    // Lấy 2 chữ cái đầu từ tên tài khoản đang đăng nhập
+    // Đồng bộ ảnh đại diện avatar_<uid>.jpg (hoặc 2 chữ cái đầu) khớp với Tab Tôi
     private fun updateAvatarInitials() {
         val user = FirebaseAuth.getInstance().currentUser
         val name = user?.displayName?.trim().takeIf { !it.isNullOrEmpty() }
@@ -228,6 +233,21 @@ class TodayFragment : Fragment(R.layout.fragment_today) {
             words.isEmpty() -> "U"
             words.size == 1 -> words[0].take(2).uppercase()
             else -> "${words.first().first()}${words.last().first()}".uppercase()
+        }
+
+        val uid = user?.uid ?: "guest"
+        val avatarFile = File(requireContext().filesDir, "avatar_$uid.jpg")
+        val bmp = if (avatarFile.exists() && avatarFile.length() > 0L) {
+            BitmapFactory.decodeFile(avatarFile.absolutePath)
+        } else null
+        if (bmp != null) {
+            ivAvatar.setImageBitmap(bmp)
+            ivAvatar.clipToOutline = true
+            ivAvatar.visibility = View.VISIBLE
+            tvAvatar.visibility = View.GONE
+        } else {
+            ivAvatar.visibility = View.GONE
+            tvAvatar.visibility = View.VISIBLE
         }
     }
 

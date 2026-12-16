@@ -14,6 +14,8 @@ import android.content.Intent
 
 import android.content.res.ColorStateList
 
+import android.graphics.BitmapFactory
+
 import android.graphics.Color
 
 import android.graphics.Typeface
@@ -73,6 +75,8 @@ import com.habittracker.app.BuildConfig
 import com.habittracker.app.R
 
 import com.habittracker.app.util.LevelRules
+
+import java.io.File
 
 import java.text.SimpleDateFormat
 
@@ -1572,45 +1576,89 @@ class ChallengesFragment : Fragment() {
 
 
 
-            val initials = item.name.trim().split(" ").filter { it.isNotEmpty() }.let { parts ->
+            val myUid = auth.currentUser?.uid
 
-                when {
+            val avatarFile = if (item.uid == myUid) {
 
-                    parts.isEmpty() -> "U"
+                File(ctx.filesDir, "avatar_${item.uid}.jpg")
 
-                    parts.size == 1 -> parts[0].take(2).uppercase()
+            } else null
 
-                    else -> "${parts.first().first()}${parts.last().first()}".uppercase()
+            val avatarBmp = if (avatarFile != null && avatarFile.exists() && avatarFile.length() > 0L) {
+
+                BitmapFactory.decodeFile(avatarFile.absolutePath)
+
+            } else null
+
+
+
+            if (avatarBmp != null) {
+
+                val avatarImg = ImageView(ctx).apply {
+
+                    setImageBitmap(avatarBmp)
+
+                    scaleType = ImageView.ScaleType.CENTER_CROP
+
+                    setBackgroundResource(R.drawable.bg_avatar_circle_ink)
+
+                    clipToOutline = true
+
+                    layoutParams = FrameLayout.LayoutParams(
+
+                        FrameLayout.LayoutParams.MATCH_PARENT,
+
+                        FrameLayout.LayoutParams.MATCH_PARENT
+
+                    )
 
                 }
 
+                frameView.addView(avatarImg)
+
+            } else {
+
+                val initials = item.name.trim().split(" ").filter { it.isNotEmpty() }.let { parts ->
+
+                    when {
+
+                        parts.isEmpty() -> "U"
+
+                        parts.size == 1 -> parts[0].take(2).uppercase()
+
+                        else -> "${parts.first().first()}${parts.last().first()}".uppercase()
+
+                    }
+
+                }
+
+                val avatarCircle = TextView(ctx).apply {
+
+                    text = initials
+
+                    setTextColor(Color.WHITE)
+
+                    textSize = 12f
+
+                    typeface = Typeface.DEFAULT_BOLD
+
+                    gravity = Gravity.CENTER
+
+                    setBackgroundResource(R.drawable.bg_avatar_circle_ink)
+
+                    layoutParams = FrameLayout.LayoutParams(
+
+                        FrameLayout.LayoutParams.MATCH_PARENT,
+
+                        FrameLayout.LayoutParams.MATCH_PARENT
+
+                    )
+
+                }
+
+                frameView.addView(avatarCircle)
+
             }
-
-            val avatarCircle = TextView(ctx).apply {
-
-                text = initials
-
-                setTextColor(Color.WHITE)
-
-                textSize = 12f
-
-                typeface = Typeface.DEFAULT_BOLD
-
-                gravity = Gravity.CENTER
-
-                setBackgroundResource(R.drawable.bg_avatar_circle_ink)
-
-                layoutParams = FrameLayout.LayoutParams(
-
-                    FrameLayout.LayoutParams.MATCH_PARENT,
-
-                    FrameLayout.LayoutParams.MATCH_PARENT
-
-                )
-
-            }
-
-            frameView.addView(avatarCircle)
 
 
 

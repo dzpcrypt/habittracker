@@ -1,6 +1,10 @@
 package com.habittracker.app
 
+import android.content.Context
 import android.content.Intent
+import android.content.res.ColorStateList
+import android.content.res.Configuration
+import android.graphics.Color
 import android.os.Bundle
 import android.view.View
 import android.widget.ImageView
@@ -23,6 +27,22 @@ class MainActivity : AppCompatActivity() {
     private lateinit var pager: ViewPager2
     private val fontSelected by lazy { ResourcesCompat.getFont(this, R.font.lexend_semibold) }
     private val fontNormal by lazy { ResourcesCompat.getFont(this, R.font.lexend_medium) }
+    private var appliedThemeKey: String = "default"
+    private var appliedTextSizeKey: String = "large"
+
+    // Áp dụng cỡ chữ đã chọn trong Giao diện & chủ đề (A12 SharedPreferences)
+    override fun attachBaseContext(newBase: Context) {
+        val prefs = newBase.getSharedPreferences("habit_prefs", Context.MODE_PRIVATE)
+        val sizeKey = prefs.getString("text_size_key", "large") ?: "large"
+        val scale = when (sizeKey) {
+            "medium" -> 0.92f
+            "xlarge" -> 1.14f
+            else -> 1.0f
+        }
+        val config = Configuration(newBase.resources.configuration)
+        config.fontScale = scale
+        super.attachBaseContext(newBase.createConfigurationContext(config))
+    }
 
     private val titles = listOf("Hôm nay", "Thói quen", "Thống kê", "Thử thách", "Tôi")
     private val icons = listOf(
@@ -43,6 +63,11 @@ class MainActivity : AppCompatActivity() {
             insets
         }
 
+        // Ghi nhận chủ đề màu và cỡ chữ hiện tại
+        val prefs = getSharedPreferences("habit_prefs", Context.MODE_PRIVATE)
+        appliedThemeKey = prefs.getString("theme_key", "default") ?: "default"
+        appliedTextSizeKey = prefs.getString("text_size_key", "large") ?: "large"
+
         // Chưa đăng nhập thì chuyển sang màn Đăng nhập
         if (FirebaseAuth.getInstance().currentUser == null) {
             startActivity(Intent(this, LoginActivity::class.java))
@@ -50,6 +75,16 @@ class MainActivity : AppCompatActivity() {
             return
         }
         setupTabs()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        val prefs = getSharedPreferences("habit_prefs", Context.MODE_PRIVATE)
+        val themeNow = prefs.getString("theme_key", "default") ?: "default"
+        val sizeNow = prefs.getString("text_size_key", "large") ?: "large"
+        if (themeNow != appliedThemeKey || sizeNow != appliedTextSizeKey) {
+            recreate()
+        }
     }
 
     // Phải đăng nhập xong mới tạo tab, vì màn Hôm nay cần uid để đọc Firebase
@@ -82,7 +117,29 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    // Tab đang chọn: nền xanh nhạt sau icon, chữ xanh đậm
+    private fun themeAccentColor(): Int {
+        return when (appliedThemeKey) {
+            "mono" -> Color.parseColor("#1E2923")
+            "matcha" -> Color.parseColor("#4D7C0F")
+            "sunset" -> Color.parseColor("#C2410C")
+            "sweet" -> Color.parseColor("#BE185D")
+            "night_blue" -> Color.parseColor("#0F172A")
+            else -> ContextCompat.getColor(this, R.color.primary)
+        }
+    }
+
+    private fun themeSoftColor(): Int {
+        return when (appliedThemeKey) {
+            "mono" -> Color.parseColor("#E5E7EB")
+            "matcha" -> Color.parseColor("#ECFCCB")
+            "sunset" -> Color.parseColor("#FFEDD5")
+            "sweet" -> Color.parseColor("#FCE7F3")
+            "night_blue" -> Color.parseColor("#E2E8F0")
+            else -> ContextCompat.getColor(this, R.color.soft_green)
+        }
+    }
+
+    // Tab đang chọn: đổi theo chủ đề màu đã chọn trong Giao diện & chủ đề
     private fun setTabStyle(tab: TabLayout.Tab, selected: Boolean) {
         val tabView = tab.customView!!
         val pill = tabView.findViewById<View>(R.id.tabPill)
@@ -90,14 +147,16 @@ class MainActivity : AppCompatActivity() {
         val text = tabView.findViewById<TextView>(R.id.tabText)
 
         if (selected) {
-            val color = ContextCompat.getColor(this, R.color.primary)
+            val color = themeAccentColor()
             pill.setBackgroundResource(R.drawable.bg_tab_indicator)
+            pill.backgroundTintList = ColorStateList.valueOf(themeSoftColor())
             icon.setColorFilter(color)
             text.setTextColor(color)
             text.typeface = fontSelected
         } else {
             val color = ContextCompat.getColor(this, R.color.muted)
             pill.background = null
+            pill.backgroundTintList = null
             icon.setColorFilter(color)
             text.setTextColor(color)
             text.typeface = fontNormal

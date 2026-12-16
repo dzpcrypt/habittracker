@@ -23,6 +23,7 @@ import com.google.firebase.auth.FirebaseAuthWeakPasswordException
 import com.google.firebase.auth.userProfileChangeRequest
 import com.habittracker.app.MainActivity
 import com.habittracker.app.R
+import com.habittracker.app.ui.TermsActivity
 
 class RegisterActivity : AppCompatActivity() {
 
@@ -70,6 +71,13 @@ class RegisterActivity : AppCompatActivity() {
 
         tvGoLogin.setOnClickListener {
             finish()
+        }
+
+        findViewById<TextView>(R.id.tvTerms).setOnClickListener {
+            startActivity(Intent(this, TermsActivity::class.java).putExtra("tab", "terms"))
+        }
+        findViewById<TextView>(R.id.tvPrivacy).setOnClickListener {
+            startActivity(Intent(this, TermsActivity::class.java).putExtra("tab", "privacy"))
         }
 
         val watcher = object : TextWatcher {
