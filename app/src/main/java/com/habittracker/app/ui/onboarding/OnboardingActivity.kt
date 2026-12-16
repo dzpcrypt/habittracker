@@ -69,7 +69,13 @@ class OnboardingActivity : AppCompatActivity() {
                 pager.currentItem = pager.currentItem + 1
             } else {
                 saveSeen()
-                startActivity(Intent(this, RegisterActivity::class.java))
+                // Đặt LoginActivity nằm dưới RegisterActivity để bấm "Đăng nhập" hoặc Back không bị thoát app
+                startActivities(
+                    arrayOf(
+                        Intent(this, LoginActivity::class.java),
+                        Intent(this, RegisterActivity::class.java)
+                    )
+                )
                 finish()
             }
         }
