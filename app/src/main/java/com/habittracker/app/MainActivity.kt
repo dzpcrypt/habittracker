@@ -1,16 +1,20 @@
 package com.habittracker.app
 
+import android.Manifest
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.content.res.ColorStateList
 import android.content.res.Configuration
 import android.graphics.Color
+import android.os.Build
 import android.os.Bundle
 import android.view.View
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.view.ViewCompat
@@ -18,6 +22,8 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.viewpager2.widget.ViewPager2
 import com.habittracker.app.ui.auth.LoginActivity
 import com.habittracker.app.ui.main.MainPagerAdapter
+import com.habittracker.app.util.NotificationHelper
+import com.habittracker.app.util.Prefs
 import com.google.android.material.tabs.TabLayout
 import com.google.android.material.tabs.TabLayoutMediator
 import com.google.firebase.auth.FirebaseAuth
@@ -68,6 +74,11 @@ class MainActivity : AppCompatActivity() {
         appliedThemeKey = prefs.getString("theme_key", "default") ?: "default"
         appliedTextSizeKey = prefs.getString("text_size_key", "large") ?: "large"
 
+        // Tạo kênh thông báo ưu tiên cao và đồng bộ trạng thái bật/tắt nhắc nhở
+        NotificationHelper.createChannel(this)
+        Prefs.setRemindersOn(this, prefs.getBoolean("allow_notification", true))
+        requestNotificationPermissionIfNeeded()
+
         // Chưa đăng nhập thì chuyển sang màn Đăng nhập
         if (FirebaseAuth.getInstance().currentUser == null) {
             startActivity(Intent(this, LoginActivity::class.java))
@@ -75,6 +86,22 @@ class MainActivity : AppCompatActivity() {
             return
         }
         setupTabs()
+    }
+
+    private fun requestNotificationPermissionIfNeeded() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            val granted = ContextCompat.checkSelfPermission(
+                this,
+                Manifest.permission.POST_NOTIFICATIONS
+            ) == PackageManager.PERMISSION_GRANTED
+            if (!granted) {
+                ActivityCompat.requestPermissions(
+                    this,
+                    arrayOf(Manifest.permission.POST_NOTIFICATIONS),
+                    1001
+                )
+            }
+        }
     }
 
     override fun onResume() {

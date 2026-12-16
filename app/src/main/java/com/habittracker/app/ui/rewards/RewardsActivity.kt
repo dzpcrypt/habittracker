@@ -1,6 +1,7 @@
 package com.habittracker.app.ui.rewards
 
 import android.content.res.ColorStateList
+import android.graphics.BitmapFactory
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -21,9 +22,11 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.snackbar.Snackbar
+import com.google.firebase.auth.FirebaseAuth
 import com.habittracker.app.R
 import com.habittracker.app.util.LevelRules
 import kotlinx.coroutines.launch
+import java.io.File
 import java.util.Locale
 
 class RewardsActivity : AppCompatActivity() {
@@ -32,6 +35,7 @@ class RewardsActivity : AppCompatActivity() {
 
     private lateinit var avatarFrame: View
     private lateinit var tvInitials: TextView
+    private lateinit var ivAvatar: ImageView
     private lateinit var tvName: TextView
     private lateinit var tvLevel: TextView
     private lateinit var tvHint: TextView
@@ -54,6 +58,8 @@ class RewardsActivity : AppCompatActivity() {
 
         avatarFrame = findViewById(R.id.avatarFrame)
         tvInitials = findViewById(R.id.tvInitials)
+        ivAvatar = findViewById(R.id.ivAvatar)
+        loadAvatarPhoto()
         tvName = findViewById(R.id.tvName)
         tvLevel = findViewById(R.id.tvLevel)
         tvHint = findViewById(R.id.tvHint)
@@ -158,6 +164,24 @@ class RewardsActivity : AppCompatActivity() {
             }
             if (i == 5) v.findViewById<View>(R.id.divider).visibility = View.GONE
             tierList.addView(v)
+        }
+    }
+
+    // Nạp ảnh đại diện avatar_<uid>.jpg bo tròn để khớp với Tab Tôi, Hôm nay và Thử thách
+    private fun loadAvatarPhoto() {
+        val uid = FirebaseAuth.getInstance().currentUser?.uid ?: "guest"
+        val avatarFile = File(filesDir, "avatar_$uid.jpg")
+        val bmp = if (avatarFile.exists() && avatarFile.length() > 0L) {
+            BitmapFactory.decodeFile(avatarFile.absolutePath)
+        } else null
+        if (bmp != null) {
+            ivAvatar.setImageBitmap(bmp)
+            ivAvatar.clipToOutline = true
+            ivAvatar.visibility = View.VISIBLE
+            tvInitials.visibility = View.GONE
+        } else {
+            ivAvatar.visibility = View.GONE
+            tvInitials.visibility = View.VISIBLE
         }
     }
 

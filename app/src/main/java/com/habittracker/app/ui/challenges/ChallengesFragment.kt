@@ -20,11 +20,19 @@ import android.graphics.Color
 
 import android.graphics.Typeface
 
+import android.graphics.drawable.ColorDrawable
+
+import android.graphics.drawable.GradientDrawable
+
 import android.os.Bundle
+
+import android.text.Editable
 
 import android.text.InputFilter
 
 import android.text.InputType
+
+import android.text.TextWatcher
 
 import android.view.Gravity
 
@@ -696,106 +704,269 @@ class ChallengesFragment : Fragment() {
 
 
 
-    private fun showCreateChallengeDialog() {
-
-        val ctx = requireContext()
-
-        val container = LinearLayout(ctx).apply {
-
-            orientation = LinearLayout.VERTICAL
-
-            setPadding(dp(20), dp(12), dp(20), dp(4))
-
+    private fun makeDialogCardBg(): GradientDrawable {
+        return GradientDrawable().apply {
+            setColor(Color.WHITE)
+            cornerRadius = dp(22).toFloat()
         }
-
-
-
-        val etTitle = EditText(ctx).apply {
-
-            hint = "Tên thử thách (VD: 30 ngày chạy bộ)"
-
-            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
-
-        }
-
-
-
-        val etDays = EditText(ctx).apply {
-
-            hint = "Số ngày (mặc định 30)"
-
-            setText("30")
-
-            inputType = InputType.TYPE_CLASS_NUMBER
-
-        }
-
-
-
-        container.addView(etTitle)
-
-        container.addView(etDays)
-
-
-
-        AlertDialog.Builder(ctx)
-
-            .setTitle("Tạo thử thách mới")
-
-            .setView(container)
-
-            .setPositiveButton("Tạo") { _, _ ->
-
-                val title = etTitle.text.toString().trim().ifEmpty { "Thử thách mới" }
-
-                val days = etDays.text.toString().trim().toIntOrNull() ?: 30
-
-                createChallenge(title, days)
-
-            }
-
-            .setNegativeButton("Hủy", null)
-
-            .show()
-
     }
 
+    private fun makeDialogInputBg(isError: Boolean): GradientDrawable {
+        return GradientDrawable().apply {
+            setColor(Color.WHITE)
+            cornerRadius = dp(14).toFloat()
+            val strokeColor = if (isError) Color.parseColor("#DC2626") else Color.parseColor("#13211A")
+            setStroke(dp(1) + 1, strokeColor)
+        }
+    }
 
+    private fun makeDialogPrimaryBtnBg(): GradientDrawable {
+        return GradientDrawable().apply {
+            setColor(Color.parseColor("#15803D"))
+            cornerRadius = dp(14).toFloat()
+            setStroke(dp(1) + 1, Color.parseColor("#13211A"))
+        }
+    }
 
-    private fun showJoinChallengeDialog() {
-
+    private fun showCreateChallengeDialog() {
         val ctx = requireContext()
+        val fontBold = ResourcesCompat.getFont(ctx, R.font.lexend_bold)
+        val fontMedium = ResourcesCompat.getFont(ctx, R.font.lexend_semibold)
+        val fontRegular = ResourcesCompat.getFont(ctx, R.font.lexend_regular)
 
-        val etCode = EditText(ctx).apply {
-
-            hint = "Nhập mã HT-XXXX"
-
-            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS
-
-            filters = arrayOf(InputFilter.AllCaps(), InputFilter.LengthFilter(7))
-
-            setPadding(dp(20), dp(14), dp(20), dp(14))
-
+        val card = LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL
+            background = makeDialogCardBg()
+            setPadding(dp(20), dp(20), dp(20), dp(18))
         }
 
+        val tvTitle = TextView(ctx).apply {
+            text = "Tạo thử thách"
+            textSize = 19f
+            setTextColor(Color.parseColor("#13211A"))
+            typeface = fontBold
+        }
 
+        val etTitle = EditText(ctx).apply {
+            hint = "21 ngày dậy sớm"
+            textSize = 15f
+            setTextColor(Color.parseColor("#13211A"))
+            setHintTextColor(Color.parseColor("#7A8780"))
+            typeface = fontRegular
+            background = makeDialogInputBg(false)
+            setPadding(dp(14), dp(13), dp(14), dp(13))
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
+            val lp = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            )
+            lp.topMargin = dp(14)
+            layoutParams = lp
+        }
 
-        AlertDialog.Builder(ctx)
+        val etDays = EditText(ctx).apply {
+            hint = "21"
+            setText("21")
+            textSize = 15f
+            setTextColor(Color.parseColor("#13211A"))
+            setHintTextColor(Color.parseColor("#7A8780"))
+            typeface = fontRegular
+            background = makeDialogInputBg(false)
+            setPadding(dp(14), dp(13), dp(14), dp(13))
+            inputType = InputType.TYPE_CLASS_NUMBER
+            val lp = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            )
+            lp.topMargin = dp(12)
+            layoutParams = lp
+        }
 
-            .setTitle("Nhập mã thử thách")
+        val actions = LinearLayout(ctx).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.END or Gravity.CENTER_VERTICAL
+            val lp = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            )
+            lp.topMargin = dp(18)
+            layoutParams = lp
+        }
 
-            .setView(etCode)
+        val btnCancel = TextView(ctx).apply {
+            text = "Hủy"
+            textSize = 15f
+            setTextColor(Color.parseColor("#5E6B64"))
+            typeface = fontMedium
+            setPadding(dp(14), dp(10), dp(14), dp(10))
+        }
 
-            .setPositiveButton("Tham gia") { _, _ ->
+        val btnConfirm = TextView(ctx).apply {
+            text = "Tạo và lấy mã"
+            textSize = 15f
+            setTextColor(Color.WHITE)
+            typeface = fontMedium
+            background = makeDialogPrimaryBtnBg()
+            setPadding(dp(18), dp(12), dp(18), dp(12))
+            val lp = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            )
+            lp.marginStart = dp(10)
+            layoutParams = lp
+        }
 
-                joinChallenge(etCode.text.toString())
+        actions.addView(btnCancel)
+        actions.addView(btnConfirm)
+        card.addView(tvTitle)
+        card.addView(etTitle)
+        card.addView(etDays)
+        card.addView(actions)
 
+        val dialog = AlertDialog.Builder(ctx).setView(card).create()
+        dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+
+        btnCancel.setOnClickListener { dialog.dismiss() }
+        btnConfirm.setOnClickListener {
+            val title = etTitle.text.toString().trim().ifEmpty { "21 ngày dậy sớm" }
+            val days = etDays.text.toString().trim().toIntOrNull()?.coerceIn(1, 365) ?: 21
+            dialog.dismiss()
+            createChallenge(title, days)
+        }
+        dialog.show()
+    }
+
+    private fun showJoinChallengeDialog() {
+        val ctx = requireContext()
+        val fontBold = ResourcesCompat.getFont(ctx, R.font.lexend_bold)
+        val fontMedium = ResourcesCompat.getFont(ctx, R.font.lexend_semibold)
+        val fontRegular = ResourcesCompat.getFont(ctx, R.font.lexend_regular)
+
+        val card = LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL
+            background = makeDialogCardBg()
+            setPadding(dp(20), dp(20), dp(20), dp(18))
+        }
+
+        val tvTitle = TextView(ctx).apply {
+            text = "Tham gia bằng mã mời"
+            textSize = 19f
+            setTextColor(Color.parseColor("#13211A"))
+            typeface = fontBold
+        }
+
+        val etCode = EditText(ctx).apply {
+            hint = "HT-ABCD"
+            textSize = 15f
+            setTextColor(Color.parseColor("#13211A"))
+            setHintTextColor(Color.parseColor("#7A8780"))
+            typeface = fontMedium
+            background = makeDialogInputBg(false)
+            setPadding(dp(14), dp(13), dp(14), dp(13))
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS
+            filters = arrayOf(InputFilter.AllCaps(), InputFilter.LengthFilter(7))
+            val lp = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            )
+            lp.topMargin = dp(14)
+            layoutParams = lp
+        }
+
+        val tvError = TextView(ctx).apply {
+            textSize = 13f
+            setTextColor(Color.parseColor("#C81E1E"))
+            typeface = fontRegular
+            visibility = View.GONE
+            val lp = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            )
+            lp.topMargin = dp(8)
+            layoutParams = lp
+        }
+
+        etCode.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                if (tvError.visibility == View.VISIBLE) {
+                    tvError.visibility = View.GONE
+                    etCode.background = makeDialogInputBg(false)
+                }
             }
+            override fun afterTextChanged(s: Editable?) {}
+        })
 
-            .setNegativeButton("Hủy", null)
+        val actions = LinearLayout(ctx).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.END or Gravity.CENTER_VERTICAL
+            val lp = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            )
+            lp.topMargin = dp(18)
+            layoutParams = lp
+        }
 
-            .show()
+        val btnCancel = TextView(ctx).apply {
+            text = "Hủy"
+            textSize = 15f
+            setTextColor(Color.parseColor("#5E6B64"))
+            typeface = fontMedium
+            setPadding(dp(14), dp(10), dp(14), dp(10))
+        }
 
+        val btnConfirm = TextView(ctx).apply {
+            text = "Tham gia"
+            textSize = 15f
+            setTextColor(Color.WHITE)
+            typeface = fontMedium
+            background = makeDialogPrimaryBtnBg()
+            setPadding(dp(20), dp(12), dp(20), dp(12))
+            val lp = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            )
+            lp.marginStart = dp(10)
+            layoutParams = lp
+        }
+
+        actions.addView(btnCancel)
+        actions.addView(btnConfirm)
+        card.addView(tvTitle)
+        card.addView(etCode)
+        card.addView(tvError)
+        card.addView(actions)
+
+        val dialog = AlertDialog.Builder(ctx).setView(card).create()
+        dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+
+        btnCancel.setOnClickListener { dialog.dismiss() }
+        btnConfirm.setOnClickListener {
+            val code = etCode.text.toString().trim().uppercase(Locale.ROOT)
+            if (code.isEmpty()) {
+                etCode.background = makeDialogInputBg(true)
+                tvError.text = "Mã mời không đúng. Kiểm tra lại với người gửi."
+                tvError.visibility = View.VISIBLE
+                return@setOnClickListener
+            }
+            btnConfirm.isEnabled = false
+            btnConfirm.alpha = 0.6f
+            joinChallenge(
+                rawCode = code,
+                onInvalidCode = { errMsg ->
+                    btnConfirm.isEnabled = true
+                    btnConfirm.alpha = 1f
+                    etCode.background = makeDialogInputBg(true)
+                    tvError.text = errMsg
+                    tvError.visibility = View.VISIBLE
+                },
+                onJoined = {
+                    if (dialog.isShowing) dialog.dismiss()
+                }
+            )
+        }
+        dialog.show()
     }
 
 
@@ -1098,13 +1269,21 @@ class ChallengesFragment : Fragment() {
 
 
 
-    fun joinChallenge(rawCode: String) {
+    fun joinChallenge(
+        rawCode: String,
+        onInvalidCode: ((String) -> Unit)? = null,
+        onJoined: (() -> Unit)? = null
+    ) {
 
         val code = rawCode.trim().uppercase(Locale.ROOT)
 
         if (code.isEmpty()) {
 
-            showSafeToast("Vui lòng nhập mã thử thách")
+            if (onInvalidCode != null) {
+                onInvalidCode("Mã mời không đúng. Kiểm tra lại với người gửi.")
+            } else {
+                showSafeToast("Vui lòng nhập mã thử thách")
+            }
 
             return
 
@@ -1116,7 +1295,11 @@ class ChallengesFragment : Fragment() {
 
         if (uid == null) {
 
-            showSafeToast("Vui lòng đăng nhập trước khi tham gia thử thách")
+            if (onInvalidCode != null) {
+                onInvalidCode("Vui lòng đăng nhập trước khi tham gia thử thách.")
+            } else {
+                showSafeToast("Vui lòng đăng nhập trước khi tham gia thử thách")
+            }
 
             return
 
@@ -1134,7 +1317,11 @@ class ChallengesFragment : Fragment() {
 
                 if (!challengeSnap.exists()) {
 
-                    showSafeToast("Không tìm thấy mã thử thách")
+                    if (onInvalidCode != null) {
+                        onInvalidCode("Mã mời không đúng. Kiểm tra lại với người gửi.")
+                    } else {
+                        showSafeToast("Không tìm thấy mã thử thách")
+                    }
 
                     return
 
@@ -1202,6 +1389,8 @@ class ChallengesFragment : Fragment() {
 
                                     if (task.isSuccessful) {
 
+                                        onJoined?.invoke()
+
                                         saveCode(code)
 
                                         showSafeToast("Đã tham gia thử thách $code")
@@ -1210,9 +1399,12 @@ class ChallengesFragment : Fragment() {
 
                                     } else {
 
-                                        showBanner("Không thể tham gia thử thách (kiểm tra mạng)")
-
-                                        showSafeToast("Tham gia thất bại, vui lòng thử lại")
+                                        if (onInvalidCode != null) {
+                                            onInvalidCode("Không thể tham gia, kiểm tra mạng rồi thử lại.")
+                                        } else {
+                                            showBanner("Không thể tham gia thử thách (kiểm tra mạng)")
+                                            showSafeToast("Tham gia thất bại, vui lòng thử lại")
+                                        }
 
                                     }
 
@@ -1226,9 +1418,12 @@ class ChallengesFragment : Fragment() {
 
                             if (!isAdded || view == null) return
 
-                            showBanner("Lỗi đọc thông tin người dùng: ${error.message}")
-
-                            showSafeToast("Không đọc được thông tin người dùng")
+                            if (onInvalidCode != null) {
+                                onInvalidCode("Lỗi kết nối, vui lòng thử lại.")
+                            } else {
+                                showBanner("Lỗi đọc thông tin người dùng: ${error.message}")
+                                showSafeToast("Không đọc được thông tin người dùng")
+                            }
 
                         }
 
@@ -1242,9 +1437,12 @@ class ChallengesFragment : Fragment() {
 
                 if (!isAdded || view == null) return
 
-                showBanner("Không thể kiểm tra mã thử thách (kiểm tra mạng)")
-
-                showSafeToast("Lỗi kết nối khi tìm mã thử thách")
+                if (onInvalidCode != null) {
+                    onInvalidCode("Không kiểm tra được mã, kiểm tra mạng rồi thử lại.")
+                } else {
+                    showBanner("Không thể kiểm tra mã thử thách (kiểm tra mạng)")
+                    showSafeToast("Lỗi kết nối khi tìm mã thử thách")
+                }
 
             }
 

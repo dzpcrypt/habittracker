@@ -20,7 +20,7 @@ import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.auth.userProfileChangeRequest
 import com.google.firebase.database.FirebaseDatabase
 import com.habittracker.app.R
-import com.habittracker.app.ui.auth.ForgotPasswordActivity
+import com.habittracker.app.ui.auth.ChangePasswordActivity
 import com.habittracker.app.ui.auth.LoginActivity
 import java.io.File
 
@@ -82,11 +82,7 @@ class AccountActivity : AppCompatActivity() {
         }
 
         rowChangePassword.setOnClickListener {
-            val emailToSend = etEmailReadOnly.text.toString().trim()
-            val intent = Intent(this, ForgotPasswordActivity::class.java).apply {
-                putExtra("email", emailToSend)
-            }
-            startActivity(intent)
+            startActivity(Intent(this, ChangePasswordActivity::class.java))
         }
 
         btnDeleteAccount.setOnClickListener {

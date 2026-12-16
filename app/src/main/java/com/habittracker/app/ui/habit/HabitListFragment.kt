@@ -142,6 +142,7 @@ class HabitListFragment : Fragment(R.layout.fragment_habit_list) {
     }
 
     private fun applyLayoutManager(rv: RecyclerView, btnToggle: ImageButton) {
+        adapter.setGridMode(isGrid)
         rv.layoutManager = if (isGrid) {
             GridLayoutManager(requireContext(), 2)
         } else {
