@@ -9,14 +9,11 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
-import androidx.lifecycle.lifecycleScope
 import com.google.firebase.auth.FirebaseAuth
 import com.habittracker.app.MainActivity
 import com.habittracker.app.R
 import com.habittracker.app.ui.auth.LoginActivity
 import com.habittracker.app.ui.onboarding.OnboardingActivity
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 
 class SplashActivity : AppCompatActivity() {
 
@@ -33,14 +30,8 @@ class SplashActivity : AppCompatActivity() {
             insets
         }
 
-        // Chạm để vào luôn, không cần chờ
+        // Chờ người dùng chạm màn hình "Chạm để bắt đầu" mới chuyển trang
         findViewById<View>(R.id.splashRoot).setOnClickListener { openNext() }
-
-        // Chờ 0,7 giây bằng coroutine (A05.a, A14.2), không dùng Thread.sleep vì sẽ treo giao diện
-        lifecycleScope.launch {
-            delay(700)
-            openNext()
-        }
     }
 
     private fun openNext() {
