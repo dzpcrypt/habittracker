@@ -3,14 +3,14 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="12dp"
+    android:layout_margin="5dp"
     android:background="@drawable/bg_habit_item"
     android:orientation="horizontal"
     android:gravity="center_vertical"
     android:paddingStart="12dp"
-    android:paddingTop="14dp"
+    android:paddingTop="12dp"
     android:paddingEnd="8dp"
-    android:paddingBottom="14dp">
+    android:paddingBottom="12dp">
 
     <FrameLayout
         android:id="@+id/iconBox"
@@ -32,7 +32,7 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginStart="12dp"
-        android:layout_marginEnd="8dp"
+        android:layout_marginEnd="6dp"
         android:layout_weight="1"
         android:orientation="vertical">
 
@@ -41,24 +41,30 @@
             style="@style/Text.Body"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:ellipsize="end"
             android:fontFamily="@font/lexend_semibold"
+            android:maxLines="2"
             android:text="Đọc sách 20 phút"
-            android:textSize="17sp" />
+            android:textSize="16sp" />
 
         <TextView
             android:id="@+id/tvHabitSubtitle"
             style="@style/Text.Small"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="3dp"
+            android:layout_marginTop="2dp"
+            android:ellipsize="end"
+            android:maxLines="1"
             android:text="Đọc ít nhất 20 phút trước khi ngủ" />
 
         <TextView
             android:id="@+id/tvHabitMeta"
-            style="@style/Text.Small"
+            style="@style/Text.Caption"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="3dp"
+            android:layout_marginTop="2dp"
+            android:ellipsize="end"
+            android:maxLines="1"
             android:text="Mỗi ngày · Nhắc 20:00" />
     </LinearLayout>
 
@@ -68,6 +74,7 @@
         android:layout_height="36dp"
         android:background="?attr/selectableItemBackgroundBorderless"
         android:src="@drawable/ic_pencil"
+        app:tint="@color/muted"
         android:contentDescription="Sửa thói quen" />
 
     <ImageButton
@@ -76,6 +83,7 @@
         android:layout_height="36dp"
         android:background="?attr/selectableItemBackgroundBorderless"
         android:src="@drawable/ic_delete"
+        app:tint="@color/error"
         android:contentDescription="Xóa thói quen" />
 
 </LinearLayout>

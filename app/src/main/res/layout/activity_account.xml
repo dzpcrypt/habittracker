@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/bg"
@@ -25,8 +26,8 @@
                 android:layout_height="40dp"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:contentDescription="Quay lại"
-                android:src="@android:drawable/ic_media_previous"
-                android:tint="@color/ink" />
+                android:src="@drawable/ic_back"
+                app:tint="@color/ink" />
 
             <TextView
                 android:layout_width="0dp"
@@ -254,7 +255,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
-                        android:text="Tự động lưu lên Firebase, dùng trên nhiều máy"
+                        android:text="Tự động sao lưu trực tuyến, đồng bộ nhiều máy"
                         android:textColor="@color/muted"
                         android:textSize="13sp" />
                 </LinearLayout>
