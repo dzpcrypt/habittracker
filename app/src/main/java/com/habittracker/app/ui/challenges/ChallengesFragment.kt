@@ -1,4 +1,4 @@
-package com.example.habbittracker.ui.challenges
+package com.habittracker.app.ui.challenges
 
 import android.app.Dialog
 import android.content.Intent
@@ -23,8 +23,7 @@ import android.widget.TextView
 import androidx.core.graphics.toColorInt
 import androidx.fragment.app.Fragment
 import com.habittracker.app.R
-import com.example.habbittracker.util.NotificationHelper
-
+import com.habittracker.app.util.NotificationHelper
 class ChallengesFragment : Fragment() {
 
     private data class LeaderRow(

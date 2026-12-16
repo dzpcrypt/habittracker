@@ -1,5 +1,4 @@
-package com.example.habbittracker.util
-
+package com.habittracker.app.util
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent

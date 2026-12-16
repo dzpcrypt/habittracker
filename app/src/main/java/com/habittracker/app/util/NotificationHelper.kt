@@ -1,4 +1,4 @@
-package com.example.habbittracker.util
+package com.habittracker.app.util
 
 import android.Manifest
 import android.app.NotificationChannel
@@ -12,7 +12,6 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import com.habittracker.app.MainActivity
-
 object NotificationHelper {
     const val CHANNEL_REMINDERS = "reminders"
 

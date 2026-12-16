@@ -1,4 +1,4 @@
-package com.example.habbittracker.util
+package com.habittracker.app.util
 
 import android.app.AlarmManager
 import android.app.PendingIntent

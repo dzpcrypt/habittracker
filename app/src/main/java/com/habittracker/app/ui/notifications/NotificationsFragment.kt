@@ -12,7 +12,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.graphics.toColorInt
 import androidx.fragment.app.Fragment
-import com.example.habbittracker.util.NotificationHelper
+import com.habittracker.app.util.NotificationHelper
 import com.habittracker.app.R
 
 class NotificationsFragment : Fragment() {
