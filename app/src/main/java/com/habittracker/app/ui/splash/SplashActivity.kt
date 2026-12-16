@@ -36,9 +36,9 @@ class SplashActivity : AppCompatActivity() {
         // Chạm để vào luôn, không cần chờ
         findViewById<View>(R.id.splashRoot).setOnClickListener { openNext() }
 
-        // Chờ 1,5 giây bằng coroutine (A05.a, A14.2), không dùng Thread.sleep vì sẽ treo giao diện
+        // Chờ 0,7 giây bằng coroutine (A05.a, A14.2), không dùng Thread.sleep vì sẽ treo giao diện
         lifecycleScope.launch {
-            delay(1500)
+            delay(700)
             openNext()
         }
     }

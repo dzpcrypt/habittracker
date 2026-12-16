@@ -16,6 +16,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.habittracker.app.R
+import com.habittracker.app.util.Extras
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -40,9 +41,15 @@ class FocusTimerActivity : AppCompatActivity() {
         cardDone = findViewById(R.id.cardDone)
         tvDoneMsg = findViewById(R.id.tvDoneMsg)
 
+        val habitName = intent.getStringExtra(Extras.HABIT_NAME)
+        if (!habitName.isNullOrBlank()) {
+            findViewById<TextView>(R.id.tvHabitName).text = habitName
+        }
+
         findViewById<ImageButton>(R.id.btnBack).setOnClickListener { finish() }
 
         tvClock.setOnClickListener { showCustomDurationDialog() }
+        tvStatus.setOnClickListener { showCustomDurationDialog() }
 
         btnToggle.setOnClickListener {
             if (vm.running) vm.pause() else vm.start()
@@ -130,7 +137,7 @@ class FocusTimerActivity : AppCompatActivity() {
         tvStatus.text = when {
             sec == 0 -> "Hoàn thành"
             vm.running -> "Đang tập trung…"
-            sec == vm.totalSec -> "Sẵn sàng"
+            sec == vm.totalSec -> "Chạm đồng hồ để chỉnh giờ"
             else -> "Tạm dừng"
         }
     }

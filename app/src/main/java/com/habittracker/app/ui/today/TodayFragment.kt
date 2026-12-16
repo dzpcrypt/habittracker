@@ -14,12 +14,15 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.google.firebase.auth.FirebaseAuth
 import com.habittracker.app.MainActivity
 import com.habittracker.app.R
 import com.habittracker.app.ui.addhabit.AddHabitActivity
+import com.habittracker.app.ui.notifications.NotificationsActivity
 import com.habittracker.app.util.Extras
 import kotlinx.coroutines.launch
 import java.time.DayOfWeek
+import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
 class TodayFragment : Fragment(R.layout.fragment_today) {
@@ -27,6 +30,7 @@ class TodayFragment : Fragment(R.layout.fragment_today) {
     private val vm: TodayViewModel by viewModels()
 
     private lateinit var tvDayLabel: TextView
+    private lateinit var tvAvatar: TextView
     private lateinit var daysRow: LinearLayout
     private lateinit var tvDone: TextView
     private lateinit var tvTotal: TextView
@@ -37,6 +41,7 @@ class TodayFragment : Fragment(R.layout.fragment_today) {
     private lateinit var emptyState: View
     private lateinit var progress: View
     private lateinit var adapter: TodayHabitAdapter
+    private var shownDate: LocalDate? = null
 
     private val shortDays = listOf("T2", "T3", "T4", "T5", "T6", "T7", "CN")
     private val fullDays = listOf("Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy", "Chủ Nhật")
@@ -65,10 +70,14 @@ class TodayFragment : Fragment(R.layout.fragment_today) {
         view.findViewById<View>(R.id.tvManage).setOnClickListener {
             (requireActivity() as MainActivity).openTab(1)
         }
-        view.findViewById<View>(R.id.tvAvatar).setOnClickListener {
+        tvAvatar = view.findViewById(R.id.tvAvatar)
+        updateAvatarInitials()
+        tvAvatar.setOnClickListener {
             (requireActivity() as MainActivity).openTab(4)
         }
-        view.findViewById<View>(R.id.btnBell).setOnClickListener { showToast("Thông báo") }
+        view.findViewById<View>(R.id.btnBell).setOnClickListener {
+            startActivity(Intent(requireContext(), NotificationsActivity::class.java))
+        }
         view.findViewById<View>(R.id.fabAdd).setOnClickListener { openAddHabit() }
         view.findViewById<View>(R.id.btnEmptyAdd).setOnClickListener { openAddHabit() }
 
@@ -100,7 +109,11 @@ class TodayFragment : Fragment(R.layout.fragment_today) {
         val dateText = date.format(DateTimeFormatter.ofPattern("dd/MM/yyyy"))
         tvDayLabel.text = "$prefix · ${fullDays[date.dayOfWeek.value - 1]}, $dateText"
 
-        showWeek()
+        // Chỉ vẽ lại 7 ô ngày khi đổi ngày đang chọn để đỡ giật khi tick
+        if (shownDate != date) {
+            shownDate = date
+            showWeek()
+        }
 
         var doneCount = 0
         for (item in items) {
@@ -197,6 +210,25 @@ class TodayFragment : Fragment(R.layout.fragment_today) {
 
     private fun showToast(text: String) {
         Toast.makeText(requireContext(), text, Toast.LENGTH_SHORT).show()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        updateAvatarInitials()
+    }
+
+    // Lấy 2 chữ cái đầu từ tên tài khoản đang đăng nhập
+    private fun updateAvatarInitials() {
+        val user = FirebaseAuth.getInstance().currentUser
+        val name = user?.displayName?.trim().takeIf { !it.isNullOrEmpty() }
+            ?: user?.email?.substringBefore("@")?.trim()
+            ?: ""
+        val words = name.split(" ").filter { it.isNotEmpty() }
+        tvAvatar.text = when {
+            words.isEmpty() -> "U"
+            words.size == 1 -> words[0].take(2).uppercase()
+            else -> "${words.first().first()}${words.last().first()}".uppercase()
+        }
     }
 
     private fun dpToPx(dp: Int): Int {

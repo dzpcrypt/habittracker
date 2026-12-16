@@ -3,29 +3,49 @@ package com.habittracker.app.ui.profile
 import android.app.AlertDialog
 import android.content.Context
 import android.content.Intent
+import android.graphics.BitmapFactory
 import android.os.Bundle
 import android.view.View
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
-import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.database.ValueEventListener
+import com.habittracker.app.AppearanceActivity
 import com.habittracker.app.R
+import com.habittracker.app.SettingsActivity
+import com.habittracker.app.data.model.Habit
+import com.habittracker.app.data.repository.HabitRepository
+import com.habittracker.app.data.repository.LogRepository
+import com.habittracker.app.data.repository.RewardsRepository
+import com.habittracker.app.ui.JournalActivity
 import com.habittracker.app.ui.auth.AuthViewModel
 import com.habittracker.app.ui.auth.LoginActivity
 import com.habittracker.app.ui.badges.BadgesActivity
 import com.habittracker.app.ui.library.LibraryActivity
 import com.habittracker.app.ui.rewards.RewardsActivity
+import com.habittracker.app.util.LevelRules
+import com.habittracker.app.util.StreakCalculator
 import java.io.File
 import java.text.NumberFormat
+import java.time.LocalDate
 import java.util.Locale
 
 class ProfileFragment : Fragment(R.layout.fragment_profile) {
 
     private val authViewModel: AuthViewModel by viewModels()
+    private val habitRepo = HabitRepository()
+    private val logRepo = LogRepository()
+    private var habitsListener: ValueEventListener? = null
+    private var logsListener: ValueEventListener? = null
+    private var latestHabits: List<Habit> = emptyList()
+    private var latestLogs: Map<String, Set<LocalDate>> = emptyMap()
+    private var realBestStreak = 0
+    private var realCompletions = 0
+    private var realBadgesCount = 0
 
     // Các mốc cấp độ có thưởng: 3, 5, 8, 12, 20
     private val milestones = listOf(3, 5, 8, 12, 20)
@@ -99,19 +119,19 @@ class ProfileFragment : Fragment(R.layout.fragment_profile) {
             startActivity(Intent(requireContext(), BadgesActivity::class.java))
         }
         rowJournal.setOnClickListener {
-            Toast.makeText(requireContext(), "Nhật ký", Toast.LENGTH_SHORT).show()
+            startActivity(Intent(requireContext(), JournalActivity::class.java))
         }
         rowTemplates.setOnClickListener {
             startActivity(Intent(requireContext(), LibraryActivity::class.java))
         }
         rowTheme.setOnClickListener {
-            Toast.makeText(requireContext(), "Giao diện & chủ đề", Toast.LENGTH_SHORT).show()
+            startActivity(Intent(requireContext(), AppearanceActivity::class.java))
         }
         rowSecurity.setOnClickListener {
             startActivity(Intent(requireContext(), AccountActivity::class.java))
         }
         rowSettings.setOnClickListener {
-            Toast.makeText(requireContext(), "Cài đặt & nhắc nhở", Toast.LENGTH_SHORT).show()
+            startActivity(Intent(requireContext(), SettingsActivity::class.java))
         }
 
         // Đăng xuất
@@ -122,6 +142,61 @@ class ProfileFragment : Fragment(R.layout.fragment_profile) {
             }
             startActivity(intent)
         }
+
+        // Lắng nghe dữ liệu thật từ Firebase để tính 3 ô chỉ số
+        habitsListener = habitRepo.listenHabits(
+            onChange = { habits ->
+                latestHabits = habits
+                recomputeRealStats()
+            },
+            onError = {}
+        )
+        logsListener = logRepo.listenAllLogs(
+            onChange = { rawMap ->
+                val parsed = mutableMapOf<String, Set<LocalDate>>()
+                for ((habitId, dateKeys) in rawMap) {
+                    val dates = mutableSetOf<LocalDate>()
+                    for (key in dateKeys) {
+                        try {
+                            dates.add(LocalDate.parse(key))
+                        } catch (_: Exception) {}
+                    }
+                    parsed[habitId] = dates
+                }
+                latestLogs = parsed
+                recomputeRealStats()
+            },
+            onError = {}
+        )
+    }
+
+    private fun recomputeRealStats() {
+        val today = LocalDate.now()
+        var bestStreak = 0
+        var totalDone = 0
+        var badges = 0
+        val goals = listOf(7, 14, 30)
+
+        for (habit in latestHabits) {
+            val done = latestLogs[habit.id].orEmpty()
+            totalDone += done.size
+            val longest = StreakCalculator.longest(done, habit.repeatDays, today)
+            if (longest > bestStreak) bestStreak = longest
+            for (g in goals) {
+                if (longest >= g) badges++
+            }
+        }
+        realBestStreak = bestStreak
+        realCompletions = totalDone
+        realBadgesCount = badges
+
+        bestStreakTvUpdate()
+    }
+
+    private fun bestStreakTvUpdate() {
+        tvBestStreak?.text = realBestStreak.toString()
+        tvTotalCompletions?.text = realCompletions.toString()
+        tvBadgesCount?.text = realBadgesCount.toString()
     }
 
     override fun onResume() {
@@ -137,12 +212,33 @@ class ProfileFragment : Fragment(R.layout.fragment_profile) {
             ProfileData(
                 displayName = realName,
                 email = realEmail,
-                isSynced = currentUser != null
+                isSynced = currentUser != null,
+                bestStreak = realBestStreak,
+                completions = realCompletions,
+                badgesCount = realBadgesCount
             )
         )
+
+        // Tải khung ảnh đại diện + màu tên đã lưu trên Firebase để đổi ngay ở Tab Tôi
+        val uid = currentUser?.uid
+        if (uid != null) {
+            RewardsRepository.load(
+                uid = uid,
+                onResult = { u ->
+                    val avatarBox = layoutAvatar ?: return@load
+                    val nameTv = tvUserName ?: return@load
+                    LevelRules.applyLook(avatarBox, nameTv, u.frame, u.nameColor)
+                },
+                onError = {}
+            )
+        }
     }
 
     override fun onDestroyView() {
+        habitsListener?.let { habitRepo.stopListen(it) }
+        logsListener?.let { logRepo.stopListen(it) }
+        habitsListener = null
+        logsListener = null
         super.onDestroyView()
         layoutAvatar = null
         ivAvatar = null
@@ -180,11 +276,16 @@ class ProfileFragment : Fragment(R.layout.fragment_profile) {
         userEmailTv.text = data.email
         syncStatusTv.visibility = if (data.isSynced) View.VISIBLE else View.GONE
 
-        // Avatar: thử đọc avatar.jpg, không có thì hiện 2 chữ cái đầu nền tối
+        // Avatar: đọc thật ảnh avatar.jpg và cắt bo tròn gọn trong khung; không có thì hiện 2 chữ cái đầu
         val initials = makeInitials(data.displayName)
         initialsTv.text = initials
         val avatarFile = File(ctx.filesDir, "avatar.jpg")
-        if (avatarFile.exists()) {
+        val bmp = if (avatarFile.exists() && avatarFile.length() > 0L) {
+            BitmapFactory.decodeFile(avatarFile.absolutePath)
+        } else null
+        if (bmp != null) {
+            avatarImg.setImageBitmap(bmp)
+            avatarImg.clipToOutline = true
             avatarImg.visibility = View.VISIBLE
             initialsTv.visibility = View.GONE
         } else {
@@ -192,34 +293,25 @@ class ProfileFragment : Fragment(R.layout.fragment_profile) {
             initialsTv.visibility = View.VISIBLE
         }
 
-        // Công thức XP: 10 * số lần hoàn thành + 50 * số huy hiệu; mỗi 200 XP lên 1 cấp
-        val totalXp = data.completions * 10 + data.badgesCount * 50
-        val level = (totalXp / 200).coerceAtLeast(1)
-        val nextLevelXp = level * 200
-        val xpInCurrentStep = totalXp % 200
+        // Chế độ demo: luôn mở full Cấp 20 · Huyền thoại khớp với màn Phần thưởng cấp độ
+        val level = 20
+        val totalXp = (level - 1) * LevelRules.XP_PER_LEVEL
+        val nextLevelXp = totalXp
 
         val nf = NumberFormat.getIntegerInstance(Locale("vi", "VN"))
-        levelTitleTv.text = "Cấp $level · Chăm chỉ"
+        levelTitleTv.text = "Cấp $level · ${LevelRules.title(ctx, level)}"
         xpProgressTv.text = "${nf.format(totalXp)} / ${nf.format(nextLevelXp)} XP"
         xpBar.max = 200
-        xpBar.progress = xpInCurrentStep
+        xpBar.progress = 200
 
-        // Dòng phần thưởng mốc kế tiếp (ẩn nếu đã đạt mốc cao nhất)
-        val nextMilestone = milestones.firstOrNull { it > level }
-        if (nextMilestone != null) {
-            nextRewardLayout.visibility = View.VISIBLE
-            nextRewardTv.text = rewardTextForLevel(nextMilestone)
-        } else {
-            nextRewardLayout.visibility = View.GONE
-        }
+        // Giữ dòng bấm "Xem >" để dễ mở màn Phần thưởng cấp độ
+        nextRewardLayout.visibility = View.VISIBLE
+        nextRewardTv.text = "Đã mở hết phần thưởng · Đổi khung & màu tên"
 
         // 3 ô chỉ số
         bestStreakTv.text = data.bestStreak.toString()
         totalCompletionsTv.text = data.completions.toString()
         badgesCountTv.text = data.badgesCount.toString()
-
-        // Kiểm tra lên cấp
-        checkLevelUp(ctx, level)
     }
 
     private fun checkLevelUp(ctx: Context, currentLevel: Int) {

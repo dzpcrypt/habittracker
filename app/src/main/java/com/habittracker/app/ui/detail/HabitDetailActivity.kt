@@ -27,6 +27,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.snackbar.Snackbar
 import com.habittracker.app.R
 import com.habittracker.app.data.model.Habit
+import com.habittracker.app.ui.JournalActivity
 import com.habittracker.app.ui.addhabit.AddHabitActivity
 import com.habittracker.app.ui.focus.FocusTimerActivity
 import com.habittracker.app.util.Extras
@@ -108,7 +109,7 @@ class HabitDetailActivity : AppCompatActivity() {
             startActivity(intent)
         }
         findViewById<Button>(R.id.btnJournal).setOnClickListener {
-            Snackbar.make(root, "Mở mục Nhật ký từ màn hình Hồ sơ để ghi chú cảm xúc", Snackbar.LENGTH_SHORT).show()
+            startActivity(Intent(this, JournalActivity::class.java))
         }
 
         calendarAdapter = CalendarDayAdapter { date, isDone ->

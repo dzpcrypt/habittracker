@@ -21,6 +21,8 @@ import com.google.firebase.auth.FirebaseAuth
 class MainActivity : AppCompatActivity() {
 
     private lateinit var pager: ViewPager2
+    private val fontSelected by lazy { ResourcesCompat.getFont(this, R.font.lexend_semibold) }
+    private val fontNormal by lazy { ResourcesCompat.getFont(this, R.font.lexend_medium) }
 
     private val titles = listOf("Hôm nay", "Thói quen", "Thống kê", "Thử thách", "Tôi")
     private val icons = listOf(
@@ -92,13 +94,13 @@ class MainActivity : AppCompatActivity() {
             pill.setBackgroundResource(R.drawable.bg_tab_indicator)
             icon.setColorFilter(color)
             text.setTextColor(color)
-            text.typeface = ResourcesCompat.getFont(this, R.font.lexend_semibold)
+            text.typeface = fontSelected
         } else {
             val color = ContextCompat.getColor(this, R.color.muted)
             pill.background = null
             icon.setColorFilter(color)
             text.setTextColor(color)
-            text.typeface = ResourcesCompat.getFont(this, R.font.lexend_medium)
+            text.typeface = fontNormal
         }
     }
 
