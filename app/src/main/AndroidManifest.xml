@@ -61,5 +61,8 @@
         <activity
             android:name=".ui.auth.ProfileActivity"
             android:exported="false" />
+        <activity
+            android:name=".ui.profile.AccountActivity"
+            android:exported="false" />
     </application>
 </manifest>
