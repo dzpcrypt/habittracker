@@ -53,6 +53,9 @@
         <activity
             android:name="com.habittracker.app.ui.focus.FocusTimerActivity"
             android:exported="false" />
+
+        <activity android:name=".ui.badges.BadgesActivity" android:exported="false" />
+        <activity android:name=".ui.rewards.RewardsActivity" android:exported="false" />
     </application>
 
 </manifest>
