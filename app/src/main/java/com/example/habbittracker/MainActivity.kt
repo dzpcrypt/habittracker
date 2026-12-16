@@ -1,17 +1,23 @@
 package com.example.habbittracker
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import android.view.View
 import android.widget.ImageView
 import android.widget.TextView
+import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.viewpager2.widget.ViewPager2
 import com.example.habbittracker.ui.main.MainPagerAdapter
+import com.example.habbittracker.util.NotificationHelper
 import com.google.android.material.tabs.TabLayout
 import com.google.android.material.tabs.TabLayoutMediator
 
@@ -28,6 +34,9 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContentView(R.layout.activity_main)
+
+        NotificationHelper.createChannel(this)
+        requestNotificationPermissionIfNeeded()
 
         val bottomBar = findViewById<View>(R.id.bottomBar)
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
@@ -66,6 +75,48 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun requestNotificationPermissionIfNeeded() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            val granted = ContextCompat.checkSelfPermission(
+                this,
+                Manifest.permission.POST_NOTIFICATIONS
+            ) == PackageManager.PERMISSION_GRANTED
+
+            if (!granted) {
+                ActivityCompat.requestPermissions(
+                    this,
+                    arrayOf(Manifest.permission.POST_NOTIFICATIONS),
+                    REQ_POST_NOTIFICATIONS
+                )
+            }
+        }
+    }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == REQ_POST_NOTIFICATIONS) {
+            val granted = grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED
+            if (granted) {
+                NotificationHelper.show(
+                    c = this,
+                    id = 1001,
+                    title = "Đã bật thông báo thói quen",
+                    text = "Nhắc nhở đã sẵn sàng hoạt động."
+                )
+            } else {
+                Toast.makeText(
+                    this,
+                    "Bạn đã từ chối quyền thông báo. Có thể bật lại trong Cài đặt ứng dụng.",
+                    Toast.LENGTH_LONG
+                ).show()
+            }
+        }
+    }
+
     // Tab đang chọn: nền xanh nhạt sau icon, chữ xanh đậm
     private fun setTabStyle(tab: TabLayout.Tab, selected: Boolean) {
         val tabView = tab.customView!!
@@ -90,5 +141,9 @@ class MainActivity : AppCompatActivity() {
 
     fun openTab(index: Int) {
         pager.currentItem = index
+    }
+
+    companion object {
+        private const val REQ_POST_NOTIFICATIONS = 1001
     }
 }
