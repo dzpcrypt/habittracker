@@ -32,6 +32,7 @@ class StatsFragment : Fragment(R.layout.fragment_stats) {
     private val habitRepository = HabitRepository()
     private val logRepository = LogRepository()
     private var habitsListener: ValueEventListener? = null
+    private var logsListener: ValueEventListener? = null
 
     private var cachedHabits: List<Habit> = emptyList()
     private var cachedLogs: Map<String, Set<String>> = emptyMap()
@@ -65,6 +66,9 @@ class StatsFragment : Fragment(R.layout.fragment_stats) {
         rvHabitStats.layoutManager = LinearLayoutManager(requireContext())
         rvHabitStats.adapter = adapter
 
+        progressLoading?.visibility = View.VISIBLE
+        tvEmptyOrError?.visibility = View.GONE
+
         spinner?.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
             override fun onItemSelected(parent: AdapterView<*>?, v: View?, pos: Int, id: Long) {
                 selectedHabitId = if (pos == 0) null else cachedHabits.getOrNull(pos - 1)?.id
@@ -92,17 +96,31 @@ class StatsFragment : Fragment(R.layout.fragment_stats) {
             }
         )
 
-        fetchLogs(showLoading = true)
-    }
-
-    override fun onResume() {
-        super.onResume()
-        fetchLogs(showLoading = false)
+        logsListener = logRepository.listenAllLogs(
+            onChange = { logsMap ->
+                if (!isAdded) return@listenAllLogs
+                progressLoading?.visibility = View.GONE
+                tvEmptyOrError?.visibility = View.GONE
+                cachedLogs = logsMap
+                logsLoaded = true
+                recomputeAsync()
+            },
+            onError = { msg ->
+                if (!isAdded) return@listenAllLogs
+                progressLoading?.visibility = View.GONE
+                if (!logsLoaded) {
+                    tvEmptyOrError?.text = msg.ifBlank { "Không tải được lịch sử" }
+                    tvEmptyOrError?.visibility = View.VISIBLE
+                }
+            }
+        )
     }
 
     override fun onDestroyView() {
         habitsListener?.let { habitRepository.stopListen(it) }
         habitsListener = null
+        logsListener?.let { logRepository.stopListen(it) }
+        logsListener = null
         spinner = null
         progressLoading = null
         tvEmptyOrError = null
@@ -112,26 +130,6 @@ class StatsFragment : Fragment(R.layout.fragment_stats) {
         tvDateRange = null
         barsContainer = null
         super.onDestroyView()
-    }
-
-    private fun fetchLogs(showLoading: Boolean) {
-        if (showLoading && !logsLoaded) {
-            progressLoading?.visibility = View.VISIBLE
-        }
-        logRepository.getAllLogs { logsMap ->
-            if (!isAdded) return@getAllLogs
-            progressLoading?.visibility = View.GONE
-            if (logsMap == null) {
-                if (!logsLoaded) {
-                    tvEmptyOrError?.text = "Không tải được lịch sử (kiểm tra mạng)"
-                    tvEmptyOrError?.visibility = View.VISIBLE
-                }
-                return@getAllLogs
-            }
-            cachedLogs = logsMap
-            logsLoaded = true
-            recomputeAsync()
-        }
     }
 
     private fun setupSpinner(spinner: Spinner, habits: List<Habit>) {
