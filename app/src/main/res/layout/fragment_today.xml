@@ -84,19 +84,36 @@
                         android:background="@drawable/bg_dot_orange" />
                 </FrameLayout>
 
-                <!-- Avatar chữ cái đầu -->
-                <TextView
-                    android:id="@+id/tvAvatar"
+                <!-- Avatar (ảnh đại diện hoặc chữ cái đầu) -->
+                <FrameLayout
+                    android:id="@+id/avatarBox"
                     android:layout_width="44dp"
                     android:layout_height="44dp"
                     android:layout_marginStart="8dp"
-                    android:background="@drawable/bg_avatar_ink"
+                    android:clickable="true"
                     android:contentDescription="Trang cá nhân"
-                    android:fontFamily="@font/lexend_bold"
-                    android:gravity="center"
-                    android:text="MA"
-                    android:textColor="@color/white"
-                    android:textSize="16sp" />
+                    android:focusable="true">
+
+                    <TextView
+                        android:id="@+id/tvAvatar"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:background="@drawable/bg_avatar_ink"
+                        android:fontFamily="@font/lexend_bold"
+                        android:gravity="center"
+                        android:text="MA"
+                        android:textColor="@color/white"
+                        android:textSize="16sp" />
+
+                    <ImageView
+                        android:id="@+id/ivAvatar"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:background="@drawable/bg_avatar_ink"
+                        android:importantForAccessibility="no"
+                        android:scaleType="centerCrop"
+                        android:visibility="gone" />
+                </FrameLayout>
             </LinearLayout>
 
             <!-- ===== Dải 7 ngày (tạo 7 ô trong code từ item_day.xml) ===== -->

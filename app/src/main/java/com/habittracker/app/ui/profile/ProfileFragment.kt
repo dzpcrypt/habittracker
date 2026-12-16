@@ -276,10 +276,11 @@ class ProfileFragment : Fragment(R.layout.fragment_profile) {
         userEmailTv.text = data.email
         syncStatusTv.visibility = if (data.isSynced) View.VISIBLE else View.GONE
 
-        // Avatar: đọc thật ảnh avatar.jpg và cắt bo tròn gọn trong khung; không có thì hiện 2 chữ cái đầu
+        // Avatar: đọc ảnh riêng của từng tài khoản avatar_<uid>.jpg; chưa có thì hiện vòng tròn tối + 2 chữ cái đầu
         val initials = makeInitials(data.displayName)
         initialsTv.text = initials
-        val avatarFile = File(ctx.filesDir, "avatar.jpg")
+        val uidForAvatar = FirebaseAuth.getInstance().currentUser?.uid ?: "guest"
+        val avatarFile = File(ctx.filesDir, "avatar_$uidForAvatar.jpg")
         val bmp = if (avatarFile.exists() && avatarFile.length() > 0L) {
             BitmapFactory.decodeFile(avatarFile.absolutePath)
         } else null
