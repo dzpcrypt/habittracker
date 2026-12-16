@@ -1,3 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">HabbitTracker</string>
+    <string name="app_name">HabitTracker</string>
+
+    <string name="challenges_title">Thử thách</string>
+    <string name="challenges_tab_mine">Của tôi</string>
+    <string name="challenges_tab_templates">Mẫu</string>
+    <string name="challenges_team_meta">Nhóm thử thách</string>
+    <string name="challenges_default_title">Thử thách 30 ngày</string>
+    <string name="challenges_day_progress">Ngày 12/30</string>
+    <string name="challenges_days_left">Còn 18 ngày</string>
+    <string name="challenges_check_in">Điểm danh hôm nay</string>
+    <string name="challenges_leaderboard_header">Bảng xếp hạng</string>
+    <string name="challenges_invite_label">Mã mời tham gia</string>
+    <string name="challenges_sample_code">HABIT30</string>
+    <string name="challenges_send_code">Gửi mã</string>
+    <string name="challenges_join_code">Nhập mã</string>
+    <string name="challenges_create_challenge">Tạo thử thách</string>
+    <string name="challenges_templates_hint">Chọn một mẫu thử thách để bắt đầu</string>
+
+    <string name="appearance_title">Giao diện &amp; chủ đề</string>
+    <string name="appearance_back_desc">Quay lại</string>
+    <string name="appearance_preview_label">Xem trước</string>
+    <string name="appearance_preview_habit">Đọc sách 20 phút</string>
+    <string name="appearance_preview_streak">Chuỗi 5 ngày</string>
+    <string name="appearance_preview_icon_desc">Biểu tượng thói quen</string>
+    <string name="appearance_preview_check_desc">Hoàn thành thói quen</string>
+    <string name="appearance_theme_section">Chủ đề màu</string>
+    <string name="appearance_theme_default">Mặc định</string>
+    <string name="appearance_theme_mono">Đơn sắc</string>
+    <string name="appearance_theme_matcha">Matcha</string>
+    <string name="appearance_theme_sunset">Hoàng hôn</string>
+    <string name="appearance_theme_sweet">Kẹo ngọt</string>
+    <string name="appearance_theme_night_blue">Đêm xanh</string>
+    <string name="appearance_text_size_section">Cỡ chữ</string>
+    <string name="appearance_text_size_medium">Vừa</string>
+    <string name="appearance_text_size_large">Lớn</string>
+    <string name="appearance_text_size_xlarge">Rất lớn</string>
+    <string name="appearance_font_title">Phông chữ</string>
+    <string name="appearance_font_desc">Lexend - thiết kế dễ đọc</string>
+    <string name="appearance_font_sample">Aa</string>
+
+    <string name="settings_title">Cài đặt</string>
+    <string name="settings_back_desc">Quay lại</string>
+    <string name="settings_notif_preview_section">XEM TRƯỚC THÔNG BÁO</string>
+    <string name="settings_notif_app_name">Habit Tracker</string>
+    <string name="settings_notif_time_sample">20:00</string>
+    <string name="settings_notif_title">Đến giờ Đọc sách 20 phút rồi!</string>
+    <string name="settings_notif_body">Giữ chuỗi 5 ngày của bạn nhé. Chạm để đánh dấu.</string>
+    <string name="settings_notif_icon_desc">Biểu tượng thông báo</string>
+    <string name="settings_clock_icon_desc">Biểu tượng đồng hồ</string>
+    <string name="settings_reminder_section">NHẮC NHỞ</string>
+    <string name="settings_allow_notif_title">Cho phép thông báo</string>
+    <string name="settings_allow_notif_desc">Tắt = không gửi nhắc nhở nào</string>
+    <string name="settings_default_time_label">Giờ nhắc mặc định</string>
+    <string name="settings_default_time_value">08:00 PM</string>
+    <string name="settings_display_section">HIỂN THỊ</string>
+    <string name="settings_week_start_label">Tuần bắt đầu từ</string>
+    <string name="settings_week_monday">Thứ Hai</string>
+    <string name="settings_week_sunday">Chủ Nhật</string>
+    <string name="settings_data_section">DỮ LIỆU</string>
+    <string name="settings_clear_data_btn">Xóa toàn bộ dữ liệu</string>
+    <string name="settings_data_note">Thói quen, lịch sử và nhật ký đồng bộ lên Firebase theo tài khoản. Cài đặt trên máy lưu bằng SharedPreferences.</string>
+    <string name="settings_footer_version">Habit Tracker v1.0 · Mobile Application Programming · Fall 2026</string>
+    <string name="settings_clear_dialog_title">Xóa toàn bộ dữ liệu?</string>
+    <string name="settings_clear_dialog_msg">Thao tác này sẽ xóa dữ liệu cài đặt trên máy và đặt lại về mặc định.</string>
+    <string name="settings_clear_confirm">Xóa</string>
+    <string name="settings_clear_cancel">Hủy</string>
+    <string name="settings_cleared_toast">Đã xóa cài đặt trên máy</string>
 </resources>
