@@ -110,7 +110,7 @@ class ProfileFragment : Fragment(R.layout.fragment_profile) {
             Toast.makeText(requireContext(), "Giao diện & chủ đề", Toast.LENGTH_SHORT).show()
         }
         rowSecurity.setOnClickListener {
-            Toast.makeText(requireContext(), "Tài khoản & bảo mật", Toast.LENGTH_SHORT).show()
+            startActivity(Intent(requireContext(), AccountActivity::class.java))
         }
         rowSettings.setOnClickListener {
             Toast.makeText(requireContext(), "Cài đặt & nhắc nhở", Toast.LENGTH_SHORT).show()
