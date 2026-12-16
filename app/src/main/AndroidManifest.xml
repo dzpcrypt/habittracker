@@ -29,6 +29,10 @@
             android:exported="false" />
 
         <activity
+            android:name=".ui.detail.HabitDetailActivity"
+            android:exported="false" />
+
+        <activity
             android:name=".ui.badges.BadgesActivity"
             android:exported="false" />
 
