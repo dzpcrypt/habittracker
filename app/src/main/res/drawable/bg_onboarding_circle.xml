@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Vòng tròn 240dp sau icon ở màn Giới thiệu; màu đổi bằng backgroundTint theo từng trang -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+    <solid android:color="@color/soft_green"/>
+</shape>

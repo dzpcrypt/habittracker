@@ -5,7 +5,7 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.os.Build
-import com.example.habbittracker.data.model.Habit
+import com.habittracker.app.data.model.Habit
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId

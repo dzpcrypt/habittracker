@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="focus_surface">#22322A</color>
+    <color name="focus_ring_track">#26372E</color>
+    <color name="focus_green">#4ADE80</color>
+    <color name="focus_done_card">#1F3B33</color>
+    <color name="focus_mint">#8FE3C8</color>
+    <color name="focus_mint_text">#0B2B22</color>
+    <color name="focus_muted">#B5C4BA</color>
+</resources>

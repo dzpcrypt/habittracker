@@ -2,6 +2,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
@@ -15,28 +17,64 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.HabbitTracker">
+
         <activity
-            android:name=".MainActivity"
-            android:exported="true"
-            android:windowSoftInputMode="adjustResize">
+            android:name="com.habbittracker.app.ui.splash.SplashActivity"
+            android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
-
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
 
-        <receiver
-            android:name=".util.ReminderReceiver"
+        <activity
+            android:name="com.habbittracker.app.ui.library.LibraryActivity"
+            android:exported="false" />
+
+        <activity
+            android:name="com.habbittracker.app.ui.TermsActivity"
+            android:exported="false" />
+
+        <activity
+            android:name="com.habbittracker.app.ui.onboarding.OnboardingActivity"
+            android:exported="false" />
+
+        <activity
+            android:name="com.habbittracker.app.ui.setup.SetupActivity"
+            android:exported="false" />
+
+        <activity
+            android:name="com.habbittracker.app.ui.main.MainActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
+            android:name="com.habbittracker.app.ui.addhabit.AddHabitActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
+            android:name="com.habbittracker.app.ui.focus.FocusTimerActivity"
+            android:exported="false" />
+
+        <activity
+            android:name="com.habbittracker.app.ui.auth.LoginActivity"
+            android:exported="false" />
+
+        <activity
+            android:name="com.habbittracker.app.ui.auth.RegisterActivity"
             android:exported="false" />
 
         <receiver
-            android:name=".util.BootReceiver"
+            android:name="com.habbittracker.app.util.ReminderReceiver"
+            android:exported="false" />
+
+        <receiver
+            android:name="com.habbittracker.app.util.BootReceiver"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
             </intent-filter>
         </receiver>
     </application>
-
 </manifest>

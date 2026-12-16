@@ -52,4 +52,17 @@
         <item name="android:textColorHint">@color/hint</item>
         <item name="android:fontFamily">@font/lexend_regular</item>
     </style>
+    <!-- CheckBox ngày lặp ở màn Thêm thói quen: ẩn ô tick mặc định, dùng nền bg_day_check -->
+    <style name="DayCheck">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:layout_marginStart">6dp</item>
+        <item name="android:button">@null</item>
+        <item name="android:background">@drawable/bg_day_check</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textColor">@color/text_day_check</item>
+        <item name="android:textSize">@dimen/text_small</item>
+        <item name="android:fontFamily">@font/lexend_semibold</item>
+    </style>
 </resources>

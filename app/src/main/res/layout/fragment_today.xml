@@ -14,7 +14,7 @@
         android:overScrollMode="never"
         android:scrollbars="none">
 
-        <!-- padding: 24 trên, 20 hai bên, 100 dưới (chừa chỗ cho nút +) -->
+        <!-- padding: 24 trên, 20 hai bên, 96 dưới (chừa chỗ cho nút +) -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -22,7 +22,7 @@
             android:paddingStart="@dimen/screen_padding"
             android:paddingTop="24dp"
             android:paddingEnd="@dimen/screen_padding"
-            android:paddingBottom="100dp">
+            android:paddingBottom="96dp">
 
             <!-- ===== Tiêu đề ===== -->
             <LinearLayout
@@ -230,6 +230,16 @@
                 android:overScrollMode="never"
                 tools:itemCount="4"
                 tools:listitem="@layout/item_habit_today" />
+
+            <!-- Đang tải dữ liệu từ Firebase -->
+            <ProgressBar
+                android:id="@+id/progress"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="24dp"
+                android:indeterminateTint="@color/primary"
+                android:visibility="gone" />
 
             <!-- ===== Trạng thái trống ===== -->
             <LinearLayout

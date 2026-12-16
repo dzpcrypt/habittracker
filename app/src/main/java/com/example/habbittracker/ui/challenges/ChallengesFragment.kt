@@ -22,7 +22,7 @@ import android.widget.ProgressBar
 import android.widget.TextView
 import androidx.core.graphics.toColorInt
 import androidx.fragment.app.Fragment
-import com.example.habbittracker.R
+import com.habittracker.app.R
 import com.example.habbittracker.util.NotificationHelper
 
 class ChallengesFragment : Fragment() {
