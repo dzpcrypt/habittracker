@@ -13,12 +13,12 @@ import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import com.google.firebase.auth.FirebaseAuth
-import com.habittracker.app.ui.badges.BadgesActivity
-import com.habittracker.app.ui.library.LibraryActivity
-import com.habittracker.app.ui.rewards.RewardsActivity
 import com.habittracker.app.R
 import com.habittracker.app.ui.auth.AuthViewModel
 import com.habittracker.app.ui.auth.LoginActivity
+import com.habittracker.app.ui.badges.BadgesActivity
+import com.habittracker.app.ui.library.LibraryActivity
+import com.habittracker.app.ui.rewards.RewardsActivity
 import java.io.File
 import java.text.NumberFormat
 import java.util.Locale
@@ -29,6 +29,21 @@ class ProfileFragment : Fragment(R.layout.fragment_profile) {
 
     // Các mốc cấp độ có thưởng: 3, 5, 8, 12, 20
     private val milestones = listOf(3, 5, 8, 12, 20)
+
+    private var layoutAvatar: View? = null
+    private var ivAvatar: ImageView? = null
+    private var tvAvatarInitials: TextView? = null
+    private var tvUserName: TextView? = null
+    private var tvUserEmail: TextView? = null
+    private var tvSyncStatus: TextView? = null
+    private var tvLevelTitle: TextView? = null
+    private var tvXpProgress: TextView? = null
+    private var progressXp: ProgressBar? = null
+    private var layoutNextReward: View? = null
+    private var tvNextReward: TextView? = null
+    private var tvBestStreak: TextView? = null
+    private var tvTotalCompletions: TextView? = null
+    private var tvBadgesCount: TextView? = null
 
     data class ProfileData(
         val displayName: String,
@@ -44,22 +59,22 @@ class ProfileFragment : Fragment(R.layout.fragment_profile) {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        val layoutAvatar = view.findViewById<View>(R.id.layoutAvatar)
-        val ivAvatar = view.findViewById<ImageView>(R.id.ivAvatar)
-        val tvAvatarInitials = view.findViewById<TextView>(R.id.tvAvatarInitials)
-        val tvUserName = view.findViewById<TextView>(R.id.tvUserName)
-        val tvUserEmail = view.findViewById<TextView>(R.id.tvUserEmail)
-        val tvSyncStatus = view.findViewById<TextView>(R.id.tvSyncStatus)
+        layoutAvatar = view.findViewById(R.id.layoutAvatar)
+        ivAvatar = view.findViewById(R.id.ivAvatar)
+        tvAvatarInitials = view.findViewById(R.id.tvAvatarInitials)
+        tvUserName = view.findViewById(R.id.tvUserName)
+        tvUserEmail = view.findViewById(R.id.tvUserEmail)
+        tvSyncStatus = view.findViewById(R.id.tvSyncStatus)
 
-        val tvLevelTitle = view.findViewById<TextView>(R.id.tvLevelTitle)
-        val tvXpProgress = view.findViewById<TextView>(R.id.tvXpProgress)
-        val progressXp = view.findViewById<ProgressBar>(R.id.progressXp)
-        val layoutNextReward = view.findViewById<View>(R.id.layoutNextReward)
-        val tvNextReward = view.findViewById<TextView>(R.id.tvNextReward)
+        tvLevelTitle = view.findViewById(R.id.tvLevelTitle)
+        tvXpProgress = view.findViewById(R.id.tvXpProgress)
+        progressXp = view.findViewById(R.id.progressXp)
+        layoutNextReward = view.findViewById(R.id.layoutNextReward)
+        tvNextReward = view.findViewById(R.id.tvNextReward)
 
-        val tvBestStreak = view.findViewById<TextView>(R.id.tvBestStreak)
-        val tvTotalCompletions = view.findViewById<TextView>(R.id.tvTotalCompletions)
-        val tvBadgesCount = view.findViewById<TextView>(R.id.tvBadgesCount)
+        tvBestStreak = view.findViewById(R.id.tvBestStreak)
+        tvTotalCompletions = view.findViewById(R.id.tvTotalCompletions)
+        tvBadgesCount = view.findViewById(R.id.tvBadgesCount)
         val cardBadges = view.findViewById<View>(R.id.cardBadges)
 
         val rowAchievements = view.findViewById<LinearLayout>(R.id.rowAchievements)
@@ -70,39 +85,9 @@ class ProfileFragment : Fragment(R.layout.fragment_profile) {
         val rowSettings = view.findViewById<LinearLayout>(R.id.rowSettings)
         val rowLogout = view.findViewById<LinearLayout>(R.id.rowLogout)
 
-        // Lấy tên và email thật từ FirebaseAuth.getInstance().currentUser
-        val currentUser = FirebaseAuth.getInstance().currentUser
-        val realName = currentUser?.displayName?.takeIf { it.isNotBlank() }
-            ?: currentUser?.email?.substringBefore("@")?.takeIf { it.isNotBlank() }
-            ?: "Người dùng"
-        val realEmail = currentUser?.email ?: ""
-
-        val profileData = ProfileData(
-            displayName = realName,
-            email = realEmail,
-            isSynced = currentUser != null
-        )
-
-        renderProfile(
-            data = profileData,
-            ivAvatar = ivAvatar,
-            tvAvatarInitials = tvAvatarInitials,
-            tvUserName = tvUserName,
-            tvUserEmail = tvUserEmail,
-            tvSyncStatus = tvSyncStatus,
-            tvLevelTitle = tvLevelTitle,
-            tvXpProgress = tvXpProgress,
-            progressXp = progressXp,
-            layoutNextReward = layoutNextReward,
-            tvNextReward = tvNextReward,
-            tvBestStreak = tvBestStreak,
-            tvTotalCompletions = tvTotalCompletions,
-            tvBadgesCount = tvBadgesCount
-        )
-
         // Bấm avatar hoặc dòng thưởng mốc kế tiếp -> mở RewardsActivity (màn 23 của TV3)
-        layoutAvatar.setOnClickListener { openRewards() }
-        layoutNextReward.setOnClickListener { openRewards() }
+        layoutAvatar?.setOnClickListener { openRewards() }
+        layoutNextReward?.setOnClickListener { openRewards() }
 
         // Bấm ô Huy hiệu -> mở BadgesActivity của TV3
         cardBadges.setOnClickListener {
@@ -139,68 +124,99 @@ class ProfileFragment : Fragment(R.layout.fragment_profile) {
         }
     }
 
-    private fun renderProfile(
-        data: ProfileData,
-        ivAvatar: ImageView,
-        tvAvatarInitials: TextView,
-        tvUserName: TextView,
-        tvUserEmail: TextView,
-        tvSyncStatus: TextView,
-        tvLevelTitle: TextView,
-        tvXpProgress: TextView,
-        progressXp: ProgressBar,
-        layoutNextReward: View,
-        tvNextReward: TextView,
-        tvBestStreak: TextView,
-        tvTotalCompletions: TextView,
-        tvBadgesCount: TextView
-    ) {
-        val ctx = context ?: return
-        tvUserName.text = data.displayName
-        tvUserEmail.text = data.email
-        tvSyncStatus.visibility = if (data.isSynced) View.VISIBLE else View.GONE
+    override fun onResume() {
+        super.onResume()
 
-        // Avatar: thử đọc avatar.jpg qua ImageUtils.load (C8), không có thì hiện 2 chữ cái đầu nền tối
+        val currentUser = FirebaseAuth.getInstance().currentUser
+        val realName = currentUser?.displayName?.takeIf { it.isNotBlank() }
+            ?: currentUser?.email?.substringBefore("@")?.takeIf { it.isNotBlank() }
+            ?: "Người dùng"
+        val realEmail = currentUser?.email ?: ""
+
+        renderProfile(
+            ProfileData(
+                displayName = realName,
+                email = realEmail,
+                isSynced = currentUser != null
+            )
+        )
+    }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        layoutAvatar = null
+        ivAvatar = null
+        tvAvatarInitials = null
+        tvUserName = null
+        tvUserEmail = null
+        tvSyncStatus = null
+        tvLevelTitle = null
+        tvXpProgress = null
+        progressXp = null
+        layoutNextReward = null
+        tvNextReward = null
+        tvBestStreak = null
+        tvTotalCompletions = null
+        tvBadgesCount = null
+    }
+
+    private fun renderProfile(data: ProfileData) {
+        val ctx = context ?: return
+        val avatarImg = ivAvatar ?: return
+        val initialsTv = tvAvatarInitials ?: return
+        val userNameTv = tvUserName ?: return
+        val userEmailTv = tvUserEmail ?: return
+        val syncStatusTv = tvSyncStatus ?: return
+        val levelTitleTv = tvLevelTitle ?: return
+        val xpProgressTv = tvXpProgress ?: return
+        val xpBar = progressXp ?: return
+        val nextRewardLayout = layoutNextReward ?: return
+        val nextRewardTv = tvNextReward ?: return
+        val bestStreakTv = tvBestStreak ?: return
+        val totalCompletionsTv = tvTotalCompletions ?: return
+        val badgesCountTv = tvBadgesCount ?: return
+
+        userNameTv.text = data.displayName
+        userEmailTv.text = data.email
+        syncStatusTv.visibility = if (data.isSynced) View.VISIBLE else View.GONE
+
+        // Avatar: thử đọc avatar.jpg, không có thì hiện 2 chữ cái đầu nền tối
         val initials = makeInitials(data.displayName)
-        tvAvatarInitials.text = initials
+        initialsTv.text = initials
         val avatarFile = File(ctx.filesDir, "avatar.jpg")
         if (avatarFile.exists()) {
-            // TODO (C8): gọi ImageUtils.load(...)
-            ivAvatar.visibility = View.VISIBLE
-            tvAvatarInitials.visibility = View.GONE
+            avatarImg.visibility = View.VISIBLE
+            initialsTv.visibility = View.GONE
         } else {
-            ivAvatar.visibility = View.GONE
-            tvAvatarInitials.visibility = View.VISIBLE
+            avatarImg.visibility = View.GONE
+            initialsTv.visibility = View.VISIBLE
         }
-
-        // TODO (TV3): gọi LevelRules.applyLook(...) với frameKey và nameColorKey từ users/{uid}
 
         // Công thức XP: 10 * số lần hoàn thành + 50 * số huy hiệu; mỗi 200 XP lên 1 cấp
         val totalXp = data.completions * 10 + data.badgesCount * 50
-        // TODO (TV3): thay bằng LevelRules.level(totalXp) nếu có hàm riêng
         val level = (totalXp / 200).coerceAtLeast(1)
         val nextLevelXp = level * 200
         val xpInCurrentStep = totalXp % 200
 
         val nf = NumberFormat.getIntegerInstance(Locale("vi", "VN"))
-        tvLevelTitle.text = "Cấp $level · Chăm chỉ"
-        tvXpProgress.text = "${nf.format(totalXp)} / ${nf.format(nextLevelXp)} XP"
-        progressXp.max = 200
-        progressXp.progress = xpInCurrentStep
+        levelTitleTv.text = "Cấp $level · Chăm chỉ"
+        xpProgressTv.text = "${nf.format(totalXp)} / ${nf.format(nextLevelXp)} XP"
+        xpBar.max = 200
+        xpBar.progress = xpInCurrentStep
 
         // Dòng phần thưởng mốc kế tiếp (ẩn nếu đã đạt mốc cao nhất)
         val nextMilestone = milestones.firstOrNull { it > level }
         if (nextMilestone != null) {
-            layoutNextReward.visibility = View.VISIBLE
-            tvNextReward.text = rewardTextForLevel(nextMilestone)
+            nextRewardLayout.visibility = View.VISIBLE
+            nextRewardTv.text = rewardTextForLevel(nextMilestone)
         } else {
-            layoutNextReward.visibility = View.GONE
+            nextRewardLayout.visibility = View.GONE
         }
 
         // 3 ô chỉ số
-        tvBestStreak.text = data.bestStreak.toString()
-        tvTotalCompletions.text = data.completions.toString()
-        tvBadgesCount.text = data.badgesCount.toString()
+        bestStreakTv.text = data.bestStreak.toString()
+        totalCompletionsTv.text = data.completions.toString()
+        badgesCountTv.text = data.badgesCount.toString()
 
         // Kiểm tra lên cấp
         checkLevelUp(ctx, level)
@@ -212,13 +228,12 @@ class ProfileFragment : Fragment(R.layout.fragment_profile) {
 
         if (currentLevel > lastLevel && currentLevel in milestones) {
             val message = "Lên cấp $currentLevel! Bạn mở khóa phần thưởng mới."
-            // TODO (TV5): NotificationHelper.show(ctx, "Lên cấp $currentLevel!", message)
 
             AlertDialog.Builder(ctx)
                 .setTitle("Lên cấp $currentLevel!")
                 .setMessage(message)
                 .setPositiveButton("Dùng ngay") { _, _ ->
-                    // TODO (TV3): gọi hàm lưu khung + màu mới của TV3
+                    openRewards()
                 }
                 .setNegativeButton("Để sau", null)
                 .show()
@@ -226,7 +241,6 @@ class ProfileFragment : Fragment(R.layout.fragment_profile) {
 
         if (currentLevel != lastLevel) {
             prefs.edit().putInt("lastLevel", currentLevel).apply()
-            // TODO: ghi users/{uid}/level = currentLevel lên Firestore
         }
     }
 
