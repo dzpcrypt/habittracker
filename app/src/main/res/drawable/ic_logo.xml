@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Logo Habit Tracker (lịch + dấu tích), vẽ lại từ SVG trong Splash.dc.html. Nền trắng nằm ở bg_logo -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="124dp" android:height="124dp"
+    android:viewportWidth="512" android:viewportHeight="512">
+    <path android:pathData="M300,136 L144,136 Q104,136 104,176 L104,392 Q104,432 144,432 L360,432 Q400,432 400,392 L400,272"
+        android:fillColor="#00000000" android:strokeColor="@color/primary_bright" android:strokeWidth="32"
+        android:strokeLineCap="round" android:strokeLineJoin="round"/>
+    <path android:pathData="M176,96 L176,160 M272,96 L272,160"
+        android:fillColor="#00000000" android:strokeColor="@color/primary_bright" android:strokeWidth="32"
+        android:strokeLineCap="round" android:strokeLineJoin="round"/>
+    <path android:pathData="M176,290 L246,358 L436,120"
+        android:fillColor="#00000000" android:strokeColor="@color/primary" android:strokeWidth="44"
+        android:strokeLineCap="round" android:strokeLineJoin="round"/>
+</vector>

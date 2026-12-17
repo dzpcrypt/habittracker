@@ -1,0 +1,257 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/scrollJournal"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageButton
+                android:id="@+id/btnBack"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="Quay lại"
+                android:src="@drawable/ic_back" />
+
+            <TextView
+                android:id="@+id/tvScreenTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:text="Nhật ký"
+                android:textSize="20sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_card"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <TextView
+                android:id="@+id/tvSubtitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Thứ Năm, 17/12"
+                android:textSize="13sp" />
+
+            <TextView
+                android:id="@+id/tvMoodPrompt"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:text="Hôm nay bạn thấy thế nào?"
+                android:textSize="17sp"
+                android:textStyle="bold" />
+
+            <RadioGroup
+                android:id="@+id/rgMood"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:orientation="horizontal"
+                android:weightSum="5">
+
+                <RadioButton
+                    android:id="@+id/rbMood1"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_mood_option"
+                    android:button="@null"
+                    android:drawableTop="@drawable/ic_mood_1"
+                    android:drawablePadding="4dp"
+                    android:gravity="center"
+                    android:paddingVertical="6dp"
+                    android:text="Rất tệ"
+                    android:textSize="11sp" />
+
+                <RadioButton
+                    android:id="@+id/rbMood2"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_mood_option"
+                    android:button="@null"
+                    android:drawableTop="@drawable/ic_mood_2"
+                    android:drawablePadding="4dp"
+                    android:gravity="center"
+                    android:paddingVertical="6dp"
+                    android:text="Tệ"
+                    android:textSize="11sp" />
+
+                <RadioButton
+                    android:id="@+id/rbMood3"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_mood_option"
+                    android:button="@null"
+                    android:drawableTop="@drawable/ic_mood_3"
+                    android:drawablePadding="4dp"
+                    android:gravity="center"
+                    android:paddingVertical="6dp"
+                    android:text="Bình thường"
+                    android:textSize="11sp" />
+
+                <RadioButton
+                    android:id="@+id/rbMood4"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_mood_option"
+                    android:button="@null"
+                    android:drawableTop="@drawable/ic_mood_4"
+                    android:drawablePadding="4dp"
+                    android:gravity="center"
+                    android:paddingVertical="6dp"
+                    android:text="Vui"
+                    android:textSize="11sp" />
+
+                <RadioButton
+                    android:id="@+id/rbMood5"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_mood_option"
+                    android:button="@null"
+                    android:drawableTop="@drawable/ic_mood_5"
+                    android:drawablePadding="4dp"
+                    android:gravity="center"
+                    android:paddingVertical="6dp"
+                    android:text="Rất vui"
+                    android:textSize="11sp" />
+            </RadioGroup>
+
+            <TextView
+                android:id="@+id/tvNoteLabel"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:text="Vài dòng cho bản thân"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+
+            <EditText
+                android:id="@+id/etJournalNote"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:background="@drawable/bg_input"
+                android:gravity="top|start"
+                android:hint="Hôm nay bạn có điều gì muốn ghi lại?"
+                android:inputType="textMultiLine"
+                android:maxLength="500"
+                android:minLines="4"
+                android:padding="12dp"
+                android:textSize="14sp" />
+
+            <TextView
+                android:id="@+id/tvCharCount"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:gravity="end"
+                android:text="0/500"
+                android:textSize="12sp" />
+
+            <LinearLayout
+                android:id="@+id/layoutImagePreview"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:visibility="gone">
+
+                <ImageView
+                    android:id="@+id/ivImagePreview"
+                    android:layout_width="72dp"
+                    android:layout_height="72dp"
+                    android:background="#E0E0E0"
+                    android:contentDescription="Ảnh xem trước"
+                    android:scaleType="centerCrop" />
+
+                <Button
+                    android:id="@+id/btnRemoveImage"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:text="Xóa ảnh" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/btnPickImage"
+                    android:layout_width="0dp"
+                    android:layout_height="48dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_button_outline"
+                    android:drawableStart="@drawable/ic_image"
+                    android:drawablePadding="6dp"
+                    android:gravity="center"
+                    android:text="Ảnh" />
+
+                <Button
+                    android:id="@+id/btnSaveJournal"
+                    android:layout_width="0dp"
+                    android:layout_height="48dp"
+                    android:layout_marginStart="10dp"
+                    android:layout_weight="2"
+                    android:background="@drawable/bg_button_primary"
+                    android:gravity="center"
+                    android:text="Lưu nhật ký"
+                    android:textColor="@android:color/white"
+                    android:textStyle="bold" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/tvHistoryTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:text="Những ngày trước"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvEmptyJournal"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:gravity="center"
+            android:padding="16dp"
+            android:text="Chưa có nhật ký nào. Viết dòng đầu tiên nhé!"
+            android:visibility="gone" />
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvJournalHistory"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:nestedScrollingEnabled="false" />
+
+    </LinearLayout>
+</ScrollView>

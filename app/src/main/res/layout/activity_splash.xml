@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Màn 1 – Màn chờ (screens/01_Splash.png, số đo từ screens_html/Splash.dc.html) -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/splashRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/primary"
+    android:clickable="true"
+    android:focusable="true"
+    tools:context=".ui.splash.SplashActivity">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:padding="32dp">
+
+        <ImageView
+            android:layout_width="124dp"
+            android:layout_height="124dp"
+            android:background="@drawable/bg_logo"
+            android:contentDescription="Logo Habit Tracker"
+            android:elevation="10dp"
+            android:src="@drawable/ic_logo" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="22dp"
+            android:fontFamily="@font/bricolage_grotesque_bold"
+            android:letterSpacing="-0.01"
+            android:text="Habit Tracker"
+            android:textColor="@color/white"
+            android:textSize="36sp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="22dp"
+            android:fontFamily="@font/lexend_regular"
+            android:gravity="center"
+            android:lineSpacingMultiplier="1.2"
+            android:text="Mỗi ngày một chút,\nđều đặn là được."
+            android:textColor="@color/soft_green"
+            android:textSize="19sp" />
+    </LinearLayout>
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|center_horizontal"
+        android:layout_marginBottom="48dp"
+        android:fontFamily="@font/lexend_regular"
+        android:text="Chạm để bắt đầu"
+        android:textColor="@color/soft_green"
+        android:textSize="@dimen/text_body" />
+</FrameLayout>

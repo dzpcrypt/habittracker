@@ -14,7 +14,7 @@
         android:overScrollMode="never"
         android:scrollbars="none">
 
-        <!-- padding: 24 trên, 20 hai bên, 100 dưới (chừa chỗ cho nút +) -->
+        <!-- padding: 24 trên, 20 hai bên, 96 dưới (chừa chỗ cho nút +) -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -22,7 +22,7 @@
             android:paddingStart="@dimen/screen_padding"
             android:paddingTop="24dp"
             android:paddingEnd="@dimen/screen_padding"
-            android:paddingBottom="100dp">
+            android:paddingBottom="96dp">
 
             <!-- ===== Tiêu đề ===== -->
             <LinearLayout
@@ -76,6 +76,7 @@
                         app:tint="@color/ink" />
 
                     <View
+                        android:id="@+id/bellDot"
                         android:layout_width="8dp"
                         android:layout_height="8dp"
                         android:layout_gravity="top|end"
@@ -84,19 +85,36 @@
                         android:background="@drawable/bg_dot_orange" />
                 </FrameLayout>
 
-                <!-- Avatar chữ cái đầu -->
-                <TextView
-                    android:id="@+id/tvAvatar"
+                <!-- Avatar (ảnh đại diện hoặc chữ cái đầu) -->
+                <FrameLayout
+                    android:id="@+id/avatarBox"
                     android:layout_width="44dp"
                     android:layout_height="44dp"
                     android:layout_marginStart="8dp"
-                    android:background="@drawable/bg_avatar_ink"
+                    android:clickable="true"
                     android:contentDescription="Trang cá nhân"
-                    android:fontFamily="@font/lexend_bold"
-                    android:gravity="center"
-                    android:text="MA"
-                    android:textColor="@color/white"
-                    android:textSize="16sp" />
+                    android:focusable="true">
+
+                    <TextView
+                        android:id="@+id/tvAvatar"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:background="@drawable/bg_avatar_ink"
+                        android:fontFamily="@font/lexend_bold"
+                        android:gravity="center"
+                        android:text="MA"
+                        android:textColor="@color/white"
+                        android:textSize="16sp" />
+
+                    <ImageView
+                        android:id="@+id/ivAvatar"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:background="@drawable/bg_avatar_ink"
+                        android:importantForAccessibility="no"
+                        android:scaleType="centerCrop"
+                        android:visibility="gone" />
+                </FrameLayout>
             </LinearLayout>
 
             <!-- ===== Dải 7 ngày (tạo 7 ô trong code từ item_day.xml) ===== -->
@@ -230,6 +248,16 @@
                 android:overScrollMode="never"
                 tools:itemCount="4"
                 tools:listitem="@layout/item_habit_today" />
+
+            <!-- Đang tải dữ liệu từ Firebase -->
+            <ProgressBar
+                android:id="@+id/progress"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="24dp"
+                android:indeterminateTint="@color/primary"
+                android:visibility="gone" />
 
             <!-- ===== Trạng thái trống ===== -->
             <LinearLayout
